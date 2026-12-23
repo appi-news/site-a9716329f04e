@@ -1,0 +1,18 @@
+---
+import { site } from '../../lib/site';
+import { STRINGS } from '../../lib/strings';
+
+// 文末的作者欄（不另做作者頁）。
+interface Props { fallbackName: string }
+const { fallbackName } = Astro.props;
+const { name, title, credentials } = site.author;
+---
+<aside class="author-box">
+  <p class="author-label">{STRINGS.author}</p>
+  <p class="author-name"><span>{name || fallbackName}</span>{title && <span class="author-title">{title}</span>}</p>
+  {credentials.length > 0 && (
+    <ul class="author-credentials">
+      {credentials.map((credential) => <li>{credential}</li>)}
+    </ul>
+  )}
+</aside>

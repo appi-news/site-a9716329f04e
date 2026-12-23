@@ -1,0 +1,14 @@
+---
+import { serviceIconHref } from '../../lib/site';
+
+// 服務項目的圖示（牙醫產業規格第 5 節）。放在 Repeat 的單筆裡；頁面上要有一份 <IconSprite />。
+// 值（service.icon）不在圖示清單內時，依序號輪流用 fallbacks（版型給的預設圖示 id，同 RepeatImage 的範例圖）。
+// 預覽 script 換 <use> 的 href；不合規的值用 data-fallbacks 依序號輪流（data-fallback 是這一項的預設）。
+// 顏色是 currentColor，大小跟著字級（core.css 的 .service-icon）。
+interface Props { item: Record<string, string>; index: number; fallbacks: string[]; class?: string }
+const { item, index, fallbacks, class: className } = Astro.props;
+const fallback = fallbacks[index % fallbacks.length]!;
+---
+<svg class:list={['service-icon', className]} data-field="service.icon" aria-hidden="true" focusable="false" viewBox="0 0 24 24">
+  <use href={serviceIconHref(item['service.icon'], fallback)} data-fallback={serviceIconHref(undefined, fallback)} data-fallbacks={fallbacks.map((id) => serviceIconHref(undefined, id)).join(' ')} />
+</svg>

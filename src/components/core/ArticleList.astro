@@ -1,0 +1,28 @@
+---
+import { articlePath, publishedArticles } from '../../lib/articles';
+import { STRINGS, formatDate } from '../../lib/strings';
+
+// 最新的文章清單（首頁的文章區塊、文章列表頁共用）。有封面才放縮圖，沒有或載不到就整個不出現（不留空位）。
+interface Props { limit?: number; class?: string }
+const { limit, class: className } = Astro.props;
+const all = await publishedArticles();
+const articles = limit === undefined ? all : all.slice(0, limit);
+---
+{articles.length === 0 ? (
+  <p class="article-empty" data-empty>{STRINGS.articlesEmpty}</p>
+) : (
+  <ul class:list={['article-list', className]}>
+    {articles.map((article) => (
+      <li class="article-card">
+        {article.data.coverImage && (
+          <img class="article-card-cover" src={article.data.coverImage} alt="" loading="lazy" decoding="async" onerror="this.remove()" />
+        )}
+        <a class="article-card-link" href={articlePath(article)}>
+          <h3 class="article-card-title">{article.data.title}</h3>
+        </a>
+        <p class="article-card-meta"><time datetime={article.data.publishDate.toISOString()}>{formatDate(article.data.publishDate)}</time></p>
+        <p class="article-card-desc">{article.data.description}</p>
+      </li>
+    ))}
+  </ul>
+)}

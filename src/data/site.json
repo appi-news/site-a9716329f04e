@@ -1,0 +1,158 @@
+{
+  "platform": {
+    "siteUrl": "https://site-a9716329f04e.appi-news.workers.dev",
+    "gaId": null,
+    "gscToken": null,
+    "medical": true,
+    "hoursTitle": "治療時間",
+    "hoursValue": {
+      "open": "治療",
+      "closed": "休息"
+    }
+  },
+  "fields": {
+    "org.name": "試跑物理治療所",
+    "org.tagline": "徒手治療、運動治療、運動傷害物理治療",
+    "org.license": "",
+    "about.text": "",
+    "contact.phone": "02-0000-0000",
+    "contact.line": "",
+    "contact.bookingUrl": "",
+    "contact.email": "trial@example.com",
+    "contact.address": "臺北市中正區試跑路 1 號",
+    "contact.mapUrl": "https://www.google.com/maps/search/?api=1&query=%E8%87%BA%E5%8C%97%E5%B8%82%E4%B8%AD%E6%AD%A3%E5%8D%80%E8%A9%A6%E8%B7%91%E8%B7%AF%201%20%E8%99%9F",
+    "access.transit": "",
+    "access.parking": "",
+    "access.floor": "",
+    "hours.note": ""
+  },
+  "repeats": {
+    "notice": [],
+    "stat": [],
+    "service": [
+      {
+        "service.title": "徒手治療",
+        "service.desc": "關節鬆動術、肌筋膜放鬆、激痛點處理",
+        "service.group": ""
+      },
+      {
+        "service.title": "運動治療",
+        "service.desc": "姿勢矯正、核心穩定訓練、脊椎側彎矯正運動",
+        "service.group": ""
+      },
+      {
+        "service.title": "運動傷害物理治療",
+        "service.desc": "運動傷害評估與治療、肌內效貼紮、重返運動訓練",
+        "service.group": ""
+      },
+      {
+        "service.title": "術後物理治療",
+        "service.desc": "前十字韌帶重建術後、旋轉肌修補術後、骨折術後",
+        "service.group": ""
+      },
+      {
+        "service.title": "神經物理治療",
+        "service.desc": "中風、巴金森氏症、腦部損傷",
+        "service.group": ""
+      },
+      {
+        "service.title": "居家物理治療",
+        "service.desc": "長照居家物理治療、老人失能預防運動訓練",
+        "service.group": ""
+      }
+    ],
+    "doctor": [],
+    "step": [
+      {
+        "step.title": "看診",
+        "step.desc": "以疾病治療為目的時，請攜帶醫師的診斷證明、照會或醫囑。"
+      },
+      {
+        "step.title": "預約",
+        "step.desc": "電話、LINE 或線上預約。"
+      },
+      {
+        "step.title": "評估",
+        "step.desc": "關節活動度、肌力、姿勢與動作檢查。"
+      },
+      {
+        "step.title": "治療",
+        "step.desc": "徒手治療、運動治療、居家運動指導。"
+      }
+    ],
+    "hours": [
+      {
+        "hours.note": "",
+        "hours.day": "mon",
+        "hours.am": "open",
+        "hours.pm": "open",
+        "hours.eve": "open"
+      },
+      {
+        "hours.note": "",
+        "hours.day": "tue",
+        "hours.am": "open",
+        "hours.pm": "open",
+        "hours.eve": "open"
+      },
+      {
+        "hours.note": "",
+        "hours.day": "wed",
+        "hours.am": "open",
+        "hours.pm": "open",
+        "hours.eve": "open"
+      },
+      {
+        "hours.note": "",
+        "hours.day": "thu",
+        "hours.am": "open",
+        "hours.pm": "open",
+        "hours.eve": "open"
+      },
+      {
+        "hours.note": "",
+        "hours.day": "fri",
+        "hours.am": "open",
+        "hours.pm": "open",
+        "hours.eve": "open"
+      },
+      {
+        "hours.note": "",
+        "hours.day": "sat",
+        "hours.am": "open",
+        "hours.pm": "closed",
+        "hours.eve": "closed"
+      },
+      {
+        "hours.note": "",
+        "hours.day": "sun",
+        "hours.am": "closed",
+        "hours.pm": "closed",
+        "hours.eve": "closed"
+      }
+    ]
+  },
+  "sections": {
+    "hero": true,
+    "news": false,
+    "about": false,
+    "services": true,
+    "gallery": false,
+    "process": true,
+    "team": false,
+    "blog": true,
+    "schedule": true,
+    "map": true,
+    "contact": true,
+    "footer": true
+  },
+  "images": {},
+  "photos": {
+    "frame-2.jpg": "/assets/gallery/gallery-5.jpg"
+  },
+  "author": {
+    "name": "王小美",
+    "title": "負責物理治療師",
+    "credentials": []
+  }
+}

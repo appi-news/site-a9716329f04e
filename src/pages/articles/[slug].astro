@@ -1,0 +1,63 @@
+---
+import { render } from 'astro:content';
+import Layout from '../../layouts/Layout.astro';
+import ArticleJsonLd from '../../components/seo/ArticleJsonLd.astro';
+import AuthorBox from '../../components/core/AuthorBox.astro';
+import { publishedArticles, type Article } from '../../lib/articles';
+import { STRINGS, formatDate } from '../../lib/strings';
+
+export async function getStaticPaths() {
+  const articles = await publishedArticles();
+  return articles.map((article) => ({ params: { slug: article.id }, props: { article } }));
+}
+
+interface Props { article: Article }
+const { article } = Astro.props;
+const { data } = article;
+const { Content } = await render(article);
+---
+<Layout title={data.title} description={data.description}>
+  <ArticleJsonLd slot="head" article={article} />
+  <article class="core-page article">
+    <header class="article-header">
+      <h1 class="core-title">{data.title}</h1>
+      <p class="article-meta">
+        <span>{STRINGS.published} <time datetime={data.publishDate.toISOString()}>{formatDate(data.publishDate)}</time></span>
+        {data.updatedDate.getTime() !== data.publishDate.getTime() && (
+          <span>{STRINGS.updated} <time datetime={data.updatedDate.toISOString()}>{formatDate(data.updatedDate)}</time></span>
+        )}
+        <span>{STRINGS.readingTime(data.readingTime)}</span>
+        {data.reviewer && <span>{STRINGS.reviewer} {data.reviewer}</span>}
+      </p>
+      {data.coverImage && <img class="article-cover" src={data.coverImage} alt="" loading="eager" decoding="async" />}
+    </header>
+    <section class="article-tldr">
+      <h2>{STRINGS.tldr}</h2>
+      <p>{data.tldr}</p>
+    </section>
+    <div class="article-body"><Content /></div>
+    {data.faq && data.faq.length > 0 && (
+      <section class="article-faq">
+        <h2>{STRINGS.faq}</h2>
+        {data.faq.map((item) => (
+          <details>
+            <summary>{item.question}</summary>
+            <p>{item.answer}</p>
+          </details>
+        ))}
+      </section>
+    )}
+    {data.references && data.references.length > 0 && (
+      <section class="article-references">
+        <h2>{STRINGS.references}</h2>
+        <ol>
+          {data.references.map((ref) => (
+            <li>{ref.url ? <a href={ref.url} rel="noopener">{ref.title}</a> : ref.title}</li>
+          ))}
+        </ol>
+      </section>
+    )}
+    {data.disclosure && <p class="article-disclosure">{STRINGS.disclosure}：{data.disclosure}</p>}
+    <AuthorBox fallbackName={data.author} />
+  </article>
+</Layout>

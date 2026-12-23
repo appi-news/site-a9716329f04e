@@ -1,0 +1,41 @@
+---
+import Field from './Field.astro';
+import { hoursItems, site } from '../../lib/site';
+import { CORE_VOCAB, type HoursPeriod } from '../../lib/vocab';
+import { STRINGS } from '../../lib/strings';
+
+// 看診時間表（牙醫產業規格第 1 節 schedule）：一週 7 天 × 上午／下午／晚上。
+// 結構是「一天一列」（螢幕閱讀器照這個順序讀）；寬螢幕（≥ 48rem）由 core.css 轉成「一天一欄」的表。
+// 筆數固定，所以沒有新增用的樣板：預覽 script 依序號就地更新 data-day、data-open。
+// 每格同時放有診與休診兩組記號，core.css 依 data-open 只顯示一組（預覽改值時文字不用跟著換）。
+// 備註（hours.note）放在表格下方，沒有值時不佔位置。
+// 時段名不寫死（設計文件 §7.3「core 共用元件補強」）：site.json 的 platform.labels（產業資料，例：中醫的早診、午診、晚診）→
+// 版型傳的 labels → STRINGS 的預設。給螢幕閱讀器的有／無照 platform.hoursValue（例：藥局的營業、休息），沒有時用預設。
+// 表名（aria-label）照 platform.hoursTitle（例：藥局的營業時間）→ 版型傳的 title → 預設。
+interface Props { class?: string; labels?: Partial<Record<HoursPeriod, string>>; title?: string }
+const { class: className, labels, title } = Astro.props;
+const items = hoursItems();
+const t = STRINGS.hours;
+const periodLabel = (p: HoursPeriod) => site.platform.labels?.[p] || labels?.[p] || t.periods[p];
+const value = { open: site.platform.hoursValue?.open || t.open, closed: site.platform.hoursValue?.closed || t.closed };
+---
+<div class:list={['schedule', className]}>
+  <div class="schedule-table" role="table" aria-label={site.platform.hoursTitle || title || t.label} data-repeat="hours" data-min={CORE_VOCAB.hoursDays.length} data-max={CORE_VOCAB.hoursDays.length}>
+    <div class="schedule-row schedule-head" role="row">
+      <span class="schedule-corner" role="columnheader"><span class="sr-only">{t.day}</span></span>
+      {CORE_VOCAB.hoursPeriods.map((p) => <span class="schedule-period" role="columnheader">{periodLabel(p)}</span>)}
+    </div>
+    {items.map((item) => (
+      <div class="schedule-row" role="row" data-repeat-item>
+        <span class="schedule-day" role="rowheader" data-field="hours.day" data-day={item.dayValue}>{t.days[item.day]}</span>
+        {CORE_VOCAB.hoursPeriods.map((p) => (
+          <span class="schedule-cell" role="cell" data-field={p} data-open={item.periods[p]}>
+            <span class="schedule-mark" data-mark="open"><span aria-hidden="true">{t.openMark}</span><span class="sr-only">{value.open}</span></span>
+            <span class="schedule-mark" data-mark="closed"><span aria-hidden="true">{t.closedMark}</span><span class="sr-only">{value.closed}</span></span>
+          </span>
+        ))}
+      </div>
+    ))}
+  </div>
+  <Field name="hours.note" as="p" class="schedule-note" />
+</div>

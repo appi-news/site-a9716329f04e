@@ -1,0 +1,8 @@
+---
+import { field } from '../../lib/site';
+
+// 單一文字欄位。內容一律是純文字；預覽 script 以同一個 data-field 套值。
+interface Props { name: string; as?: string; class?: string }
+const { name, as: Tag = 'span', class: className } = Astro.props;
+---
+<Tag class={className} data-field={name}>{field(name)}</Tag>

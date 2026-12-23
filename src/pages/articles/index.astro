@@ -1,0 +1,11 @@
+---
+import Layout from '../../layouts/Layout.astro';
+import ArticleList from '../../components/core/ArticleList.astro';
+import { STRINGS } from '../../lib/strings';
+---
+<Layout title={STRINGS.articles}>
+  <div class="core-page">
+    <h1 class="core-title">{STRINGS.articles}</h1>
+    <ArticleList />
+  </div>
+</Layout>

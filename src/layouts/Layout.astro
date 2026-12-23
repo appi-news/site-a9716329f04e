@@ -1,0 +1,76 @@
+---
+import Seo from '../components/seo/Seo.astro';
+import NavLink from '../components/core/NavLink.astro';
+import Section from '../components/core/Section.astro';
+import Field from '../components/core/Field.astro';
+import ContactDock from '../components/core/ContactDock.astro';
+import { field } from '../lib/site';
+import { COPY } from '../lib/copy';
+import '../styles/theme.css';
+import '../styles/core.css';
+import '../styles/site.css';
+
+interface Props { title: string; description?: string; isHome?: boolean; noindex?: boolean }
+const { title, description, isHome = false, noindex = false } = Astro.props;
+const empty = (name: string) => field(name).trim() === '';
+---
+<!doctype html>
+<html lang="zh-Hant">
+  <head>
+    <Seo title={title} description={description} noindex={noindex} />
+    <slot name="head" />
+  </head>
+  <body id="top">
+    <header class="navbar">
+      <div class="wrap nav-inner">
+        <a class="brand" href={isHome ? '#top' : '/'}>
+          <span class="brand-mark" aria-hidden="true"></span>
+          <Field name="org.name" class="brand-name" />
+        </a>
+        <button class="nav-toggle" type="button" aria-expanded="false" aria-controls="site-nav">
+          <span class="nav-toggle-icon" aria-hidden="true"></span>
+          <span class="nav-toggle-label">{COPY.nav.menu}</span>
+        </button>
+        <nav id="site-nav" class="nav-links" aria-label={COPY.nav.menu}>
+          <NavLink to="services" requires="service" isHome={isHome}>{COPY.nav.services}</NavLink>
+          <NavLink to="team" requires="doctor" isHome={isHome}>{COPY.nav.team}</NavLink>
+          <NavLink to="schedule" requires="hours" isHome={isHome}>{COPY.nav.schedule}</NavLink>
+          <NavLink to="map" isHome={isHome}>{COPY.nav.map}</NavLink>
+          <a href="/articles/">{COPY.nav.articles}</a>
+        </nav>
+      </div>
+    </header>
+
+    {isHome ? <slot /> : <main class="page-main"><slot /></main>}
+
+    <Section id="footer" as="footer" class="footer">
+      <div class="wrap footer-grid">
+        <Field name="org.name" as="p" class="footer-name" />
+        <ul class="footer-list">
+          <li data-show-if="contact.address" hidden={empty('contact.address')}><span class="footer-label">{COPY.footer.address}</span><Field name="contact.address" /></li>
+          <li data-show-if="contact.phone" hidden={empty('contact.phone')}><span class="footer-label">{COPY.footer.phone}</span><Field name="contact.phone" /></li>
+          <li data-show-if="hours.note" hidden={empty('hours.note')}><span class="footer-label">{COPY.footer.hours}</span><Field name="hours.note" /></li>
+          <li data-show-if="org.license" hidden={empty('org.license')}><span class="footer-label">{COPY.footer.license}</span><Field name="org.license" /></li>
+        </ul>
+      </div>
+    </Section>
+
+    <ContactDock booking />
+
+    <script>
+      // 手機選單：全螢幕大字清單
+      const toggle = document.querySelector<HTMLButtonElement>('.nav-toggle');
+      const nav = document.getElementById('site-nav');
+      const setOpen = (open: boolean) => {
+        nav?.classList.toggle('is-open', open);
+        toggle?.setAttribute('aria-expanded', String(open));
+        document.documentElement.classList.toggle('menu-open', open);
+      };
+      toggle?.addEventListener('click', () => setOpen(toggle.getAttribute('aria-expanded') !== 'true'));
+      nav?.addEventListener('click', (event) => { if ((event.target as HTMLElement).closest('a')) setOpen(false); });
+      document.addEventListener('keydown', (event) => {
+        if (event.key === 'Escape' && nav?.classList.contains('is-open')) { setOpen(false); toggle?.focus(); }
+      });
+    </script>
+  </body>
+</html>

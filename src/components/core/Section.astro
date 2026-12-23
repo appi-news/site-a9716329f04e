@@ -1,0 +1,15 @@
+---
+import { publishedArticles } from '../../lib/articles';
+import { sectionOn } from '../../lib/site';
+
+// 內容區塊。關掉的（或需要的重複群組沒有資料的）整個不輸出。
+// needsArticles：還沒有任何文章時不輸出（之後每次推文章都會重新建置，就會出現）。
+interface Props { id: string; as?: string; class?: string; requires?: string; anchor?: string; needsArticles?: boolean }
+const { id, as: Tag = 'section', class: className, requires, anchor, needsArticles = false } = Astro.props;
+const on = sectionOn(id, requires) && (!needsArticles || (await publishedArticles()).length > 0);
+---
+{on && (
+  <Tag id={anchor ?? id.replace('#', '-')} class={className} data-section={id} data-requires={requires}>
+    <slot />
+  </Tag>
+)}

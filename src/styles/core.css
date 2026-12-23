@@ -1,0 +1,216 @@
+/* core 的頁面與元件樣式。只用版型提供的必備 token：
+   --c-bg --c-surface --c-text --c-muted --c-link --c-accent --c-on-accent --c-border
+   --font-body --font-heading --content-width
+   字級最小 1.125rem（18px）。 */
+
+[hidden] { display: none !important; }
+
+/* 店名、大標換行時各行平均，不讓一個字掉到下一行 */
+h1 { text-wrap: balance; }
+/* 首屏大標是「一句話」時只在標點後換行，不把「學術演講」切成兩半；單一段太長才從中間斷 */
+h1[data-field="org.tagline"], h1 [data-field="org.tagline"] { word-break: keep-all; overflow-wrap: anywhere; }
+
+.core-page {
+  max-width: min(var(--content-width), 48rem);
+  margin: 0 auto;
+  padding: 3rem 1.25rem 4rem;
+  color: var(--c-text);
+  font-family: var(--font-body);
+  font-size: 1.5rem;
+  line-height: 1.6;
+}
+.core-title {
+  margin: 0 0 1.5rem;
+  font-family: var(--font-heading);
+  font-size: 2.5rem;
+  line-height: 1.25;
+  overflow-wrap: anywhere;
+}
+.core-page a { color: var(--c-link); text-underline-offset: 0.2em; }
+.core-page h2 { margin: 2.5rem 0 1rem; font-family: var(--font-heading); font-size: 2rem; line-height: 1.3; }
+.core-page h3 { margin: 2rem 0 0.75rem; font-family: var(--font-heading); font-size: 1.75rem; line-height: 1.3; }
+.core-page img { max-width: 100%; height: auto; border-radius: 0; }
+
+.article-meta { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; margin: 0 0 1.5rem; color: var(--c-muted); font-size: 1.125rem; }
+.article-cover { display: block; width: 100%; margin: 0 0 1.5rem; }
+.article-tldr { margin: 0 0 2rem; padding: 1.25rem 1.5rem; background: var(--c-surface); border-left: 0.25rem solid var(--c-accent); border-radius: 0; }
+.article-tldr h2 { margin: 0 0 0.5rem; font-size: 1.25rem; color: var(--c-muted); }
+.article-tldr p { margin: 0; }
+.article-body { overflow-wrap: anywhere; }
+.article-body table { display: block; max-width: 100%; overflow-x: auto; border-collapse: collapse; font-size: 1.25rem; }
+.article-body th, .article-body td { padding: 0.5rem 0.75rem; border: 1px solid var(--c-border); text-align: left; }
+.article-body blockquote { margin: 1.5rem 0; padding: 0.25rem 1.25rem; border-left: 0.25rem solid var(--c-border); color: var(--c-muted); }
+.article-body pre { padding: 1rem; overflow-x: auto; background: var(--c-surface); border-radius: 0; font-size: 1.125rem; }
+.article-faq details { padding: 1rem 0; border-bottom: 1px solid var(--c-border); }
+.article-faq summary { cursor: pointer; font-weight: 600; }
+.article-references ol { padding-left: 1.5rem; font-size: 1.25rem; }
+.article-disclosure { margin: 2rem 0 0; color: var(--c-muted); font-size: 1.125rem; }
+
+.author-box { margin: 3rem 0 0; padding: 1.25rem 1.5rem; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 0; }
+.author-label { margin: 0 0 0.25rem; color: var(--c-muted); font-size: 1.125rem; }
+.author-name { margin: 0; font-weight: 700; }
+.author-title { margin-left: 0.75rem; color: var(--c-muted); font-size: 1.25rem; font-weight: 400; }
+.author-credentials { display: flex; flex-wrap: wrap; gap: 0.5rem; margin: 0.75rem 0 0; padding: 0; list-style: none; font-size: 1.125rem; }
+.author-credentials li { padding: 0.125rem 0.75rem; border: 1px solid var(--c-border); border-radius: 0; }
+
+.article-list { display: grid; gap: 1.5rem; margin: 0; padding: 0; list-style: none; }
+.article-card { padding: 1.5rem; background: var(--c-surface); border: 1px solid var(--c-border); border-radius: 0; }
+.article-card-cover { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; margin: 0 0 1rem; border-radius: 0; background: var(--c-border); }
+.article-card-link { color: var(--c-link); text-decoration: none; }
+.article-card-link:hover, .article-card-link:focus-visible { text-decoration: underline; }
+.article-card-title { margin: 0 0 0.5rem; font-family: var(--font-heading); font-size: 1.75rem; line-height: 1.3; overflow-wrap: anywhere; }
+.article-card-meta { margin: 0 0 0.5rem; color: var(--c-muted); font-size: 1.125rem; }
+.article-card-desc { margin: 0; color: var(--c-text); font-size: 1.25rem; }
+.article-empty { color: var(--c-muted); font-size: 1.25rem; }
+
+/* 重複項目裡沒填的欄位（例如服務沒有說明）不佔位置；預覽套值時填了字就會出現 */
+[data-repeat-item] [data-field]:empty { display: none; }
+
+.contact-buttons { font-family: var(--font-body); font-size: 1.25rem; color: var(--c-text); }
+.contact-address { margin: 0 0 1.25rem; }
+.contact-label { font-weight: 700; }
+.contact-address .contact-label { margin-right: 0.75rem; color: var(--c-muted); }
+.contact-actions { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.contact-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 3.25rem;
+  padding: 0.5rem 1.5rem;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border-radius: 0;
+  text-decoration: none;
+  overflow-wrap: anywhere;
+}
+.contact-button:hover, .contact-button:focus-visible { outline: 0.1875rem solid var(--c-link); outline-offset: 0.125rem; }
+.contact-value { font-weight: 400; }
+
+/* 手機與平板底部的聯絡列（ContactDock）。寬螢幕不顯示；頁面底部留出聯絡列的高度，不會蓋住頁尾 */
+.contact-dock {
+  position: fixed;
+  inset: auto 0 0 0;
+  z-index: 50;
+  display: flex;
+  gap: 0.5rem;
+  padding: 0.5rem 0.75rem calc(0.5rem + env(safe-area-inset-bottom));
+  background: var(--c-bg);
+  border-top: 1px solid var(--c-border);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+}
+.contact-dock:not(:has(a:not([hidden]))) { display: none; }
+/* 聯絡列上的說明（平台說明標了 dock 的）：佔一整行，在按鈕上方 */
+.contact-dock:has(.dock-notice) { flex-wrap: wrap; }
+.dock-notice { flex: 1 0 100%; margin: 0; color: var(--c-text); font-size: 1.125rem; line-height: 1.4; }
+.dock-notice[hidden] { display: none; }
+.dock-button {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 3rem;
+  padding: 0 1rem;
+  background: var(--c-accent);
+  color: var(--c-on-accent);
+  border-radius: 0;
+  font-weight: 700;
+  text-decoration: none;
+}
+.dock-button + .dock-button:not([hidden]) { background: var(--c-surface); color: var(--c-text); border: 1px solid var(--c-border); }
+.dock-button:focus-visible { outline: 0.1875rem solid var(--c-link); outline-offset: 0.125rem; }
+body:has(.contact-dock a:not([hidden])) { padding-bottom: calc(4rem + env(safe-area-inset-bottom)); }
+body:has(.contact-dock a:not([hidden])):has(.dock-notice:not([hidden])) { padding-bottom: calc(7.5rem + env(safe-area-inset-bottom)); }
+@media (min-width: 64rem) {
+  .contact-dock { display: none; }
+  body:has(.contact-dock a:not([hidden])) { padding-bottom: 0; }
+}
+
+/* ── 牙醫產業規格的元件（計畫 20 C2） ── */
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0;
+}
+
+/* 看診時間表：手機一天一列（星期＋三個時段）；≥ 48rem 轉成一天一欄（時段是列）。
+   列（.schedule-row）是 display: contents，格子直接排在格線上，兩種排法只差在格線的方向 */
+.schedule { font-family: var(--font-body); font-size: 1.25rem; color: var(--c-text); }
+.schedule-table {
+  display: grid;
+  grid-template-columns: max-content repeat(3, minmax(0, 1fr));
+  border-top: 1px solid var(--c-border);
+}
+.schedule-row { display: contents; }
+.schedule-table > .schedule-row > * {
+  display: flex; align-items: center; justify-content: center;
+  min-height: 3rem; padding: 0.375rem 0.75rem;
+  border-bottom: 1px solid var(--c-border);
+}
+.schedule-day { justify-content: flex-start !important; font-weight: 700; }
+.schedule-period { color: var(--c-muted); font-weight: 700; }
+.schedule-cell[data-open="open"] [data-mark="closed"],
+.schedule-cell:not([data-open="open"]) [data-mark="open"] { display: none; }
+.schedule-cell[data-open="open"] { color: var(--c-text); font-weight: 700; }
+.schedule-cell:not([data-open="open"]) { color: var(--c-muted); }
+.schedule-note { margin: 0.75rem 0 0; color: var(--c-muted); }
+/* 對象（AudienceLabel）：只顯示 data-audience 那個代碼的文字 */
+.audience-label > [data-value] { display: none; }
+.audience-label[data-audience="all"] > [data-value="all"],
+.audience-label[data-audience="dog"] > [data-value="dog"],
+.audience-label[data-audience="cat"] > [data-value="cat"],
+.audience-label[data-audience="exotic"] > [data-value="exotic"],
+.audience-label[data-audience="aquatic"] > [data-value="aquatic"] { display: inline; }
+.schedule-note:empty { display: none; }
+@media (min-width: 48rem) {
+  .schedule-table {
+    grid-template-columns: max-content repeat(7, minmax(0, 1fr));
+    grid-template-rows: repeat(4, auto);
+    grid-auto-flow: column;
+  }
+  .schedule-day { justify-content: center !important; }
+  .schedule-period { justify-content: flex-start !important; }
+}
+
+/* 最新消息：一行一則，日期＋標題 */
+.notice-list { margin: 0; padding: 0; list-style: none; font-size: 1.25rem; }
+.notice-item { display: flex; flex-wrap: wrap; gap: 0.25rem 1.25rem; padding: 0.75rem 0; border-bottom: 1px solid var(--c-border); }
+.notice-date { color: var(--c-muted); font-variant-numeric: tabular-nums; }
+.notice-title { overflow-wrap: anywhere; }
+
+/* 初診流程：編號步驟（A1 直角：編號是方塊） */
+.step-list { margin: 0; padding: 0; list-style: none; counter-reset: step; display: grid; gap: 1.25rem; }
+.step-item { counter-increment: step; display: grid; grid-template-columns: 2.75rem 1fr; column-gap: 1rem; align-content: start; }
+.step-item::before {
+  content: counter(step); grid-row: span 2;
+  display: flex; align-items: center; justify-content: center;
+  width: 2.75rem; height: 2.75rem; border-radius: 0;
+  background: var(--c-accent); color: var(--c-on-accent); font-weight: 700; font-size: 1.25rem;
+}
+.step-title { margin: 0; font-family: var(--font-heading); font-size: 1.375rem; line-height: 1.4; }
+.step-desc { margin: 0.25rem 0 0; color: var(--c-muted); font-size: 1.125rem; }
+
+/* 服務圖示：sprite 本身不佔位置；圖示的顏色跟著文字（currentColor），大小跟著字級 */
+.icon-sprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+.service-icon { width: 2.5em; height: 2.5em; flex: none; }
+
+/* 頁尾的禁止轉錄聲明（醫療類，src/middleware.ts 自動加） */
+/* 頁尾的聲明與連結（middleware 放在 </footer> 前）：寬度與版型內容同寬、置中，不貼齊視窗左緣；版型的 site.css 可以覆寫 */
+.compliance-notice { box-sizing: border-box; width: min(100% - 2.5rem, var(--content-width)); margin: 1rem auto 0; color: var(--c-muted); font-family: var(--font-body); font-size: 1.125rem; }
+.compliance-notice.privacy-link { margin-bottom: 1.5rem; }
+/* 平台加的說明（PlatformNotices、頁尾由 middleware 放）：顏色跟著所在區塊的文字，深色頁尾也看得清楚 */
+.compliance-notice[data-notice] { color: inherit; }
+.platform-notices { margin: 1.25rem 0 0; }
+.platform-notice { margin: 0.5rem 0 0; color: inherit; font-family: var(--font-body); font-size: 1.125rem; }
+.platform-notice[hidden] { display: none; }
+/* 平台說明後面的隱私權政策連結、頁尾的隱私權政策連結（2026-12-21）：顏色跟著所在區塊，畫底線看得出是連結 */
+.compliance-notice.privacy-link { color: inherit; }
+.notice-link, .privacy-link a { color: inherit; text-decoration: underline; text-underline-offset: 0.2em; }
+
+/* 隱私權政策頁（core 的 /privacy/）：沿用 .core-page，清單與聯絡窗口 */
+.privacy-page p, .privacy-page li { line-height: 1.75; }
+.privacy-page ul { margin: 0.75rem 0 0; padding-left: 1.5em; }
+.privacy-page li + li { margin-top: 0.5rem; }
+.privacy-page .privacy-contact { list-style: none; padding-left: 0; border-left: 0.25rem solid var(--c-accent); padding-inline-start: 1.25rem; }
+.privacy-section h2 { border-bottom: 1px solid var(--c-border); padding-bottom: 0.5rem; }
+

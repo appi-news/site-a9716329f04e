@@ -1,0 +1,9 @@
+---
+import { image } from '../../lib/site';
+
+// 圖片位置。name 是位置種類（受控字彙），fallback 是版型的範例圖。
+// （屬性不叫 slot：那是 Astro 保留的名稱。）
+interface Props { name: string; fallback: string; alt: string; width: number; height: number; class?: string; loading?: 'lazy' | 'eager' }
+const { name, fallback, alt, width, height, class: className, loading = 'lazy' } = Astro.props;
+---
+<img class={className} data-image={name} data-fallback={fallback} src={image(name, fallback)} alt={alt} width={width} height={height} loading={loading} decoding="async" />

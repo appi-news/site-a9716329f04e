@@ -1,0 +1,395 @@
+/* 2119_gymso_fitness_physio：物理治療 P3 運動張力。手機（390px）先，再 48rem、64rem。
+   美術方向（2026-12-21 去套版感）「運動品牌廣告」：斜切構圖（照片、色帶、色塊的邊一律切 6–8 度斜角）、
+   超粗斜體大字（900＋italic）、速度線（亮青細橫線由濃到淡，CSS 重複漸層＋遮罩）、滿版動作照。
+   首屏連拍條（三張同一動作的階段，等高無間距）→ 最新消息白板切進連拍 → 機構介紹（照片疊在亮青色塊上、粗數字列）
+   → 服務橫滑大圖（全頁唯一橫滑）→ 海軍藍深色帶「環境與器材」（唯一一段深色，照片跨出色帶上緣）
+   → 初次流程（大號編號＋粗細線）→ 治療師大照片 → 衛教文章 → 時間表＋交通＋聯絡 → 海軍藍頁尾。全部直角。 */
+
+*, *::before, *::after { box-sizing: border-box; }
+html { scroll-behavior: smooth; scroll-padding-top: 1rem; -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--c-bg); color: var(--c-text);
+  font-family: var(--font-body); font-size: 1.1875rem; line-height: 1.75; overflow-x: hidden;
+}
+img { display: block; max-width: 100%; height: auto; }
+a { color: var(--c-link); text-underline-offset: 0.2em; }
+a:focus-visible, button:focus-visible { outline: 0.1875rem solid var(--c-link); outline-offset: 0.1875rem; }
+h1, h2, h3 { font-family: var(--font-heading); }
+.wrap { width: min(100% - 2 * var(--gutter), var(--content-width)); margin-inline: auto; }
+.menu-open, .menu-open body { overflow: hidden; }
+
+/* core 元件一律直角（規格 §3.4） */
+.article-card, .article-card-cover, .article-tldr, .author-box, .author-credentials li, .core-page img, .article-body pre,
+.contact-button, .dock-button { border-radius: 0; }
+.dock-button { font-weight: 800; }
+
+/* ── 導覽列 ── */
+.navbar { position: relative; z-index: 40; background: var(--c-bg); border-bottom: 1px solid var(--rule-soft); }
+.nav-inner { display: flex; align-items: center; justify-content: space-between; gap: 1rem; min-height: var(--header-h); }
+.brand { display: inline-flex; align-items: center; gap: 0.625rem; min-width: 0; color: var(--c-text); text-decoration: none; }
+.brand-mark { flex: none; width: 0.875rem; height: 1.75rem; background: linear-gradient(var(--navy) 0 60%, var(--cyan) 60% 100%); }
+.brand-name { font-size: 1.25rem; font-weight: 800; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+/* 選單按鈕：往前傾的平行四邊形加速度線，和首屏大標同一個語言（站主 2026-12-23：不要每套都是方框） */
+.nav-toggle { position: relative; isolation: isolate; flex: none; display: inline-flex; align-items: center; justify-content: center; gap: 0.625rem; min-width: 4.75rem; min-height: 2.75rem; padding: 0 0.25rem; background: none; color: var(--on-navy); border: 0; font: inherit; font-size: 1.125rem; line-height: 1; white-space: nowrap; cursor: pointer; transition: color 0.25s ease; font-style: italic; font-weight: 800; }
+.nav-toggle[aria-expanded="true"] { color: var(--navy); }
+.nav-toggle::before { content: ""; position: absolute; inset: 0 0.25rem; z-index: -1; transition: background-color 0.25s ease, transform 0.25s ease; background: linear-gradient(var(--cyan) 0 0) 0 100% / 100% 0.25rem no-repeat, linear-gradient(var(--navy) 0 0); transform: skewX(-14deg); }
+.nav-toggle[aria-expanded="true"]::before { background: var(--cyan); transform: skewX(14deg); }
+.nav-toggle-icon { position: absolute; inset: 0; margin: auto; width: 1.375rem; height: 1.375rem; opacity: 0; transform: rotate(-90deg) scale(0.4); transition: transform 0.25s ease, opacity 0.25s ease; }
+.nav-toggle-icon::before, .nav-toggle-icon::after { content: ""; position: absolute; inset: 0; margin: auto; height: 0.25rem; background: currentColor; transform: rotate(45deg); }
+.nav-toggle-icon::after { transform: rotate(-45deg); }
+.nav-toggle-label { transition: opacity 0.25s ease; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-icon { opacity: 1; transform: none; }
+.nav-toggle[aria-expanded="true"] .nav-toggle-label { opacity: 0; }
+.nav-toggle:focus-visible { outline: 3px solid var(--c-link); outline-offset: 3px; }
+@media (prefers-reduced-motion: reduce) { .nav-toggle, .nav-toggle *, .nav-toggle::before, .nav-toggle::after, .nav-toggle ::before, .nav-toggle ::after { transition: none; } }
+.nav-links { display: none; }
+.nav-links.is-open { position: fixed; inset: var(--header-h) 0 0 0; z-index: 39; display: flex; flex-direction: column; padding: 1.5rem var(--gutter); background: var(--navy); }
+.nav-links a { color: var(--c-text); text-decoration: none; font-weight: 800; }
+.nav-links.is-open a { padding: 0.875rem 0; font-size: 2rem; border-bottom: 2px solid var(--cyan); font-style: italic; color: var(--on-navy); }
+
+/* ── 共用 ── */
+.title {
+  margin: 0 0 1.5rem; font-size: clamp(2rem, 6vw, 3rem); font-weight: 900; line-height: 1.15; letter-spacing: 0.02em;
+}
+.title-xl::before, .gallery-title::before { content: ""; display: block; width: 3rem; height: 0.375rem; margin-bottom: 1rem; background: var(--cyan); }
+.title-xl { font-size: clamp(2.5rem, 9vw, 4.5rem); }
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-height: 3.5rem; padding: 0 1.75rem;
+  font-size: 1.1875rem; font-weight: 800; letter-spacing: 0.04em; text-decoration: none; border-radius: 0;
+}
+.btn-main { background: var(--navy); color: var(--on-navy); border: 2px solid var(--navy); }
+.btn-main:hover { background: var(--navy-2); }
+.btn-line { background: var(--c-surface); color: var(--c-text); border: 2px solid var(--navy); }
+.btn-line:hover { background: var(--cyan-soft); }
+
+/* ── 首屏：大字＋連拍條 ── */
+.hero { padding-top: clamp(1.75rem, 5vw, 3.5rem); }
+.hero-head { display: grid; gap: 1.5rem; }
+.hero-name { margin: 0 0 0.5rem; font-size: clamp(1.375rem, 4.2vw, 2.5rem); font-weight: 700; line-height: 1.3; letter-spacing: 0.04em; overflow-wrap: anywhere; }
+.hero-line {
+  margin: 0; font-size: clamp(2.75rem, 12vw, 5.5rem); font-weight: 900; line-height: 1.08; letter-spacing: -0.01em;
+  color: var(--c-text); word-break: keep-all; overflow-wrap: anywhere;
+}
+.hero-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.hero-actions .btn { padding: 0 1rem; }
+.burst { position: relative; margin-top: clamp(1.75rem, 5vw, 3.5rem); }
+.burst-block {
+  position: absolute; left: 0; top: -1rem; width: 62%; height: 70%; background: var(--cyan); z-index: 0;
+}
+.burst-strip { position: relative; z-index: 1; display: grid; grid-template-columns: repeat(3, 1fr); margin: 0 0 0 var(--gutter); padding: 0; list-style: none; counter-reset: frame; }
+.frame { position: relative; counter-increment: frame; overflow: hidden; background: var(--navy); }
+.frame-photo { width: 100%; height: clamp(15rem, 56vw, 36rem); object-fit: cover; object-position: 50% 40%; }
+.frame::after {
+  content: "0" counter(frame); position: absolute; left: 0; top: 0;
+  padding: 0 0.375rem; background: var(--navy); color: var(--on-navy);
+  font-size: 1.125rem; font-weight: 800; letter-spacing: 0.04em; line-height: 1.6;
+}
+.frame + .frame { border-left: 2px solid var(--c-bg); }
+.frame:first-child .frame-photo { object-position: 42% 40%; }
+.frame:nth-child(3) .frame-photo { object-position: 58% 40%; }
+
+/* ── 最新消息：白板切進連拍下緣 ── */
+.news { position: relative; z-index: 2; }
+.news-board {
+  margin: -1.75rem 0 0 auto; width: calc(100% - 1.5rem); padding: 1rem 0 0.5rem 1.25rem;
+  background: var(--c-bg); border-top: 0.375rem solid var(--navy);
+}
+.news-title { margin: 0 0 0.5rem; font-size: 1.375rem; font-weight: 900; }
+.notice-list { margin: 0; padding: 0; list-style: none; }
+.notice-item { display: grid; gap: 0; padding: 0.625rem 0; border-top: 1px solid var(--rule-soft); }
+.notice-date { color: var(--c-muted); font-size: 1.125rem; font-weight: 500; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.notice-title { font-weight: 600; }
+
+/* ── 機構介紹：文字＋疊在亮青色塊上的照片＋粗數字列 ── */
+.about { padding: clamp(4rem, 10vw, 7.5rem) 0 clamp(3.5rem, 8vw, 6rem); }
+.about-grid { display: grid; gap: 2.5rem; }
+.about-text { margin: 0; font-size: 1.25rem; max-width: 34em; }
+.about-figure { position: relative; margin-right: calc(-1 * var(--gutter)); padding: 0 0 1.25rem 1.25rem; }
+.about-block { position: absolute; left: 0; bottom: 0; width: 55%; height: 70%; background: var(--cyan-soft); border-left: 0.375rem solid var(--cyan); }
+.about-photo { position: relative; width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.facts { display: grid; grid-template-columns: 1fr 1fr; margin: 0; border-top: 3px solid var(--rule); }
+.fact { padding: 1rem 0.75rem 1rem 0; border-bottom: 1px solid var(--rule-soft); }
+.fact:nth-child(odd) { border-right: 1px solid var(--rule-soft); }
+.fact:nth-child(even) { padding-left: 1rem; }
+.fact-value { margin: 0; font-size: clamp(2.5rem, 9vw, 4rem); font-weight: 900; line-height: 1; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.fact-unit { margin-left: 0.25rem; font-size: 1.25rem; font-weight: 800; letter-spacing: 0; }
+.fact-label { margin-top: 0.5rem; color: var(--c-muted); font-size: 1.125rem; font-weight: 700; line-height: 1.5; }
+
+/* ── 服務：橫滑大圖（全頁唯一橫滑，scroll-snap，不自動播放） ── */
+.services { padding: clamp(3.5rem, 8vw, 6rem) 0 clamp(4rem, 9vw, 7rem); border-top: 1px solid var(--rule-soft); }
+.services-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 1rem; }
+.services-head .title { margin-bottom: 2rem; }
+.slide-nav { display: none; gap: 0.5rem; margin-bottom: 2rem; }
+.slide-btn {
+  width: 3.5rem; height: 3.5rem; border: 2px solid var(--navy); border-radius: 0; background: var(--c-surface); cursor: pointer; position: relative;
+}
+.slide-btn::before {
+  content: ""; position: absolute; inset: 0; margin: auto; width: 0.875rem; height: 0.875rem;
+  border-top: 3px solid var(--navy); border-right: 3px solid var(--navy); transform: translateX(-0.15rem) rotate(45deg);
+}
+.slide-prev::before { transform: translateX(0.15rem) rotate(-135deg); }
+.slide-btn:hover { background: var(--cyan); }
+.track-wrap { position: relative; }
+.track-band { position: absolute; left: 0; right: 0; top: 30%; height: 45%; background: var(--cyan-soft); }
+.track {
+  position: relative; display: flex; gap: 1.5rem; margin: 0; padding: 0 var(--bleed) 1rem;
+  list-style: none; overflow-x: auto; scroll-snap-type: x mandatory; scroll-padding-inline: var(--bleed);
+  scrollbar-width: thin; scrollbar-color: var(--navy) oklch(0 0 0 / 0); counter-reset: slide;
+}
+.slide { flex: 0 0 85%; scroll-snap-align: start; counter-increment: slide; }
+.slide-photo { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.slide-text { position: relative; padding: 1.25rem 0 0; border-top: 0; }
+.slide-text::before {
+  content: "0" counter(slide); display: inline-block; margin: -2.75rem 0 0.75rem; padding: 0.375rem 0.75rem;
+  background: var(--navy); color: var(--on-navy); font-size: 1.25rem; font-weight: 900; letter-spacing: 0.06em; position: relative;
+}
+.slide-title { margin: 0 0 0.375rem; font-size: clamp(1.625rem, 5vw, 2.25rem); font-weight: 900; line-height: 1.25; }
+.slide-desc { margin: 0; color: var(--c-muted); font-size: 1.1875rem; }
+
+/* ── 環境與器材：唯一一段海軍藍深色帶，照片跨出色帶上緣 ── */
+.gallery { position: relative; margin-top: clamp(4rem, 10vw, 7rem); padding-bottom: clamp(3.5rem, 8vw, 6rem); background: var(--navy); color: var(--on-navy); }
+.gallery-grid { display: grid; gap: 1.75rem; }
+.gallery-main { margin-top: calc(-1 * clamp(3rem, 9vw, 6rem)); position: relative; }
+.gallery-main::after { content: ""; position: absolute; right: -0.75rem; bottom: -0.75rem; width: 40%; height: 0.375rem; background: var(--cyan); }
+.gallery-photo { width: 100%; aspect-ratio: 3 / 2; object-fit: cover; }
+.gallery-title { margin: 0; color: var(--on-navy); }
+.gallery-row { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.gallery-thumb { width: 100%; aspect-ratio: 1; object-fit: cover; }
+
+/* ── 初次流程：大號編號＋粗細線 ── */
+.process { padding: clamp(4rem, 9vw, 7rem) 0; }
+.step-list { gap: 0; margin: 0; padding: 0; list-style: none; counter-reset: step; border-top: 3px solid var(--rule); }
+.step-item { position: relative; counter-increment: step; display: grid; grid-template-columns: 4.5rem 1fr; column-gap: 1rem; padding: 1.25rem 0; border-bottom: 1px solid var(--rule-soft); }
+.step-item::before {
+  content: "0" counter(step); grid-row: span 2; display: block; width: auto; height: auto; border-radius: 0; background: oklch(0 0 0 / 0);
+  font-size: 3rem; font-weight: 900; line-height: 1; color: var(--c-text); letter-spacing: -0.03em; align-self: start;
+}
+.step-item:first-child::before { box-shadow: inset 0 -0.875rem 0 var(--cyan); justify-self: start; }
+.step-title { margin: 0; font-size: 1.5rem; font-weight: 800; line-height: 1.3; }
+.step-desc { margin: 0.25rem 0 0; color: var(--c-muted); font-size: 1.1875rem; }
+
+/* ── 治療師：大照片 ── */
+.team { position: relative; padding: clamp(4rem, 9vw, 7rem) 0; }
+.team::before { content: ""; position: absolute; inset: 0 0 auto 0; height: clamp(16rem, 52vw, 24rem); background: var(--cyan-soft); z-index: -1; }
+.team { isolation: isolate; }
+.crew { display: grid; gap: 2rem; margin: 0; padding: 0; list-style: none; }
+.member { display: grid; grid-template-columns: 9.5rem 1fr; column-gap: 1.25rem; align-items: start; }
+.member-text { display: contents; }
+.member-photo { grid-row: 1 / 5; }
+.member > .member-text > .member-facts { grid-column: 1 / -1; margin-top: 1rem; }
+.member-photo { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; object-position: 50% 20%; }
+
+.member-role { margin: 0; padding-top: 0.5rem; border-top: 0.375rem solid var(--navy); color: var(--c-muted); font-size: 1.125rem; font-weight: 700; }
+.member-name { margin: 0.125rem 0 0.375rem; font-size: 1.5rem; font-weight: 900; line-height: 1.3; }
+.member-license { margin: 0 0 0.5rem; color: var(--c-muted); font-size: 1.125rem; line-height: 1.5; }
+.member-facts { margin: 0; font-size: 1.125rem; line-height: 1.55; }
+.member-facts div { padding: 0.375rem 0; border-top: 1px solid var(--rule-soft); }
+.member-facts dt { font-weight: 800; }
+.member-facts dd { margin: 0; }
+
+/* ── 衛教文章 ── */
+.blog { padding: clamp(3.5rem, 8vw, 6rem) 0; border-top: 1px solid var(--rule-soft); }
+.blog-grid { display: grid; gap: 1rem; }
+.blog .article-list { gap: 0; border-top: 3px solid var(--rule); }
+.blog .article-card { padding: 1.25rem 0; background: oklch(0 0 0 / 0); border: 0; border-bottom: 1px solid var(--rule-soft); }
+.blog .article-card-title { font-size: 1.5rem; font-weight: 900; }
+.blog .article-card-link { color: var(--c-text); }
+.blog-more { margin: 1.25rem 0 0; font-weight: 800; }
+
+/* ── 治療時間＋交通＋聯絡 ── */
+.visit { padding: clamp(3.5rem, 8vw, 6rem) 0 clamp(4rem, 9vw, 7rem); background: var(--cyan-soft); }
+.visit-grid { display: grid; gap: 3rem; }
+.schedule-box { background: var(--c-surface); padding: 1.5rem 1.25rem; border-top: 0.375rem solid var(--navy); }
+.hours .schedule-table { border-top: 1px solid var(--rule-soft); }
+.map-address { margin: 0 0 0.5rem; font-size: 1.375rem; font-weight: 800; }
+.map-transit { margin: 0 0 1rem; }
+.map-facts { margin: 0 0 1.25rem; border-top: 1px solid var(--rule); }
+.map-facts div { display: grid; grid-template-columns: 7.5rem 1fr; gap: 0.75rem; padding: 0.625rem 0; border-bottom: 1px solid var(--rule-soft); }
+.map-facts dt { font-weight: 800; }
+.map-facts dd { margin: 0; }
+.contact { margin-top: 2.5rem; }
+.contact .title { font-size: clamp(1.75rem, 5vw, 2.25rem); }
+.contact .contact-address { display: none; }
+.contact-actions { display: grid; gap: 0; border-top: 3px solid var(--rule); }
+.contact .contact-button {
+  display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 0.25rem 1rem; min-height: 3.5rem; padding: 0.75rem 0;
+  background: oklch(0 0 0 / 0); color: var(--c-text); border-bottom: 1px solid var(--rule); font-weight: 700;
+}
+.contact .contact-button:hover { background: oklch(0 0 0 / 0); color: var(--c-link); }
+.contact .contact-button[data-link="contact.phone"] .contact-value { font-size: 1.75rem; font-weight: 900; letter-spacing: 0.02em; }
+.contact .contact-button[data-link="contact.bookingUrl"] { justify-content: center; margin: 0.75rem 0; padding: 0.75rem 1.5rem; background: var(--navy); color: var(--on-navy); border: 0; }
+.contact .contact-button[data-link="contact.mapUrl"] { display: none; }
+.contact .contact-value { font-weight: 500; }
+
+/* ── 頁尾（海軍藍） ── */
+.footer { background: var(--navy); color: var(--on-navy); padding: 3rem 0 3.5rem; }
+.footer-grid { display: grid; gap: 1.25rem; }
+.footer .footer-name { margin: 0; font-size: 1.75rem; font-weight: 900; letter-spacing: 0.04em; }
+.footer-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0.75rem; font-size: 1.125rem; border-top: 1px solid var(--navy-2); }
+.footer-list li { display: grid; gap: 0.125rem; padding-top: 0.75rem; }
+.footer-label { color: var(--cyan); font-weight: 800; }
+.footer a, .footer .disclaimer, .footer p { color: var(--on-navy); }
+.footer :is(small, p) { font-size: 1.125rem; }
+.footer .compliance-notice { width: min(100% - 2 * var(--gutter), var(--content-width)); margin: 2rem auto 0; padding-top: 1rem; border-top: 1px solid var(--navy-2); color: var(--on-navy-muted); }
+
+/* ── 內頁 ── */
+.page-main { min-height: 50vh; }
+
+/* ── 平板 48rem ── */
+@media (min-width: 48rem) {
+  .hero-actions { display: flex; flex-wrap: wrap; }
+  .hero-actions .btn { padding: 0 2rem; }
+  .burst-strip { margin-left: var(--bleed); margin-right: 0; }
+  .news-board { width: min(100%, 40rem); margin-top: -4rem; padding: 1.5rem 0 0.75rem 2rem; }
+  .notice-item { grid-template-columns: 8rem 1fr; gap: 1rem; }
+  .slide { flex-basis: 70%; }
+  .slide-nav { display: flex; }
+  .gallery-row { gap: 1rem; }
+  .crew { grid-template-columns: repeat(2, 1fr); gap: 3rem 2rem; }
+  .member { grid-template-columns: 1fr; }
+  .member-text { display: block; padding-top: 0.875rem; }
+  .member-photo { grid-row: auto; }
+  .member-role { padding-top: 0; border-top: 0; }
+  .member > .member-text { border-top: 0.375rem solid var(--navy); }
+  .facts { grid-template-columns: repeat(4, 1fr); }
+  .fact, .fact:nth-child(even) { padding: 1.25rem 1rem; border-right: 1px solid var(--rule-soft); }
+  .fact:first-child { padding-left: 0; }
+  .fact:last-child { border-right: 0; }
+  .schedule-box { padding: 2rem; }
+}
+
+/* ── 電腦 64rem ── */
+@media (min-width: 64rem) {
+  .nav-toggle { display: none; }
+  .nav-links { display: flex; gap: 2rem; }
+  .nav-links a { font-size: 1.125rem; padding: 0.375rem 0; border-bottom: 3px solid oklch(0 0 0 / 0); }
+  .nav-links a:hover { border-bottom-color: var(--cyan); }
+  .hero-head { grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 3rem; }
+  .hero-actions { flex-direction: column; min-width: 15rem; }
+  .burst-block { width: 48%; height: 82%; top: -1.75rem; }
+  .frame-photo { height: min(36rem, 62vh); }
+  .news-board { position: relative; margin: -5rem 0 0 auto; }
+  .about-grid { grid-template-columns: 5fr 7fr; column-gap: 4rem; row-gap: 3.5rem; align-items: center; }
+  .about-words { align-self: start; padding-top: 2rem; }
+  .about-text { font-size: 1.375rem; line-height: 1.9; }
+  .facts { grid-column: 1 / -1; }
+  .about-figure { padding: 0 0 2rem 2rem; }
+  .slide { flex-basis: min(66%, 52rem); }
+  .slide-text { display: grid; grid-template-columns: auto 1fr; column-gap: 1.5rem; align-items: baseline; }
+  .slide-text::before { grid-row: span 2; margin: 0; }
+  .gallery-grid { grid-template-columns: 7fr 5fr; column-gap: 3.5rem; row-gap: 2rem; }
+  .gallery-main { grid-row: 1 / 3; display: flex; }
+  .gallery-photo { height: 100%; aspect-ratio: auto; min-height: 30rem; }
+  .gallery-title { align-self: end; padding-top: 3rem; }
+  .gallery-row { grid-template-columns: 1fr 1fr; align-self: start; }
+  .gallery-row li:first-child { grid-column: span 2; }
+  .gallery-row li:first-child .gallery-thumb { aspect-ratio: 2 / 1; }
+  .process-grid { display: grid; grid-template-columns: 4fr 8fr; gap: 4rem; align-items: start; }
+  .step-list { display: grid; grid-template-columns: repeat(2, 1fr); column-gap: 2.5rem; }
+  .crew { grid-template-columns: repeat(3, 1fr); gap: 3.5rem 2.5rem; }
+  .blog-grid { grid-template-columns: 4fr 8fr; gap: 4rem; }
+  .visit-grid { grid-template-columns: 7fr 5fr; gap: 4rem; align-items: start; }
+  .schedule-box { padding: 2.5rem; }
+  .footer-grid { grid-template-columns: 4fr 8fr; gap: 3rem; }
+  .footer-list li { grid-template-columns: 9rem 1fr; gap: 1rem; }
+}
+
+
+/* ═════════ 2026-12-21 去套版感：運動品牌廣告 ═════════ */
+:root { --slant: 3.5rem; }
+/* 速度線：亮青細橫線，左濃右淡（共用） */
+.speed { background: repeating-linear-gradient(to bottom, var(--cyan) 0 3px, oklch(0 0 0 / 0) 3px 13px); -webkit-mask-image: linear-gradient(to right, oklch(0 0 0) 0%, oklch(0 0 0 / 0) 100%); mask-image: linear-gradient(to right, oklch(0 0 0) 0%, oklch(0 0 0 / 0) 100%); }
+
+/* 區塊標題：超粗斜體＋斜切亮青色塊從左邊衝進來、後面拖速度線 */
+.title { position: relative; font-style: italic; font-weight: 900; letter-spacing: -0.01em; padding-left: 0.1em; }
+.title-xl { font-size: clamp(3rem, 13vw, 6.5rem); line-height: 1; }
+.title-xl::before, .gallery-title::before { width: 5.5rem; height: 0.875rem; margin-bottom: 1.25rem; transform: skewX(-24deg); background: var(--cyan); box-shadow: -1.5rem 0 0 -0.125rem oklch(0.86 0.12 200 / 0.5), -2.75rem 0 0 -0.25rem oklch(0.86 0.12 200 / 0.25); margin-left: 3rem; }
+
+/* 首屏：超粗斜體大字、背後速度線；連拍條滿版、上下斜切 */
+.hero { position: relative; isolation: isolate; }
+.hero::before { content: ""; position: absolute; z-index: -1; left: 0; top: 2.5rem; width: 70%; height: 11rem; background: repeating-linear-gradient(to bottom, var(--cyan) 0 3px, oklch(0 0 0 / 0) 3px 15px); -webkit-mask-image: linear-gradient(to right, oklch(0 0 0) 0%, oklch(0 0 0 / 0) 100%); mask-image: linear-gradient(to right, oklch(0 0 0) 0%, oklch(0 0 0 / 0) 100%); opacity: 0.7; }
+.hero-line { font-style: italic; font-weight: 900; font-size: clamp(3rem, 13.6vw, 8rem); line-height: 1.02; letter-spacing: -0.02em; }
+.hero-name { font-style: italic; }
+.burst-strip { margin: 0; clip-path: polygon(0 var(--slant), 100% 0, 100% calc(100% - var(--slant)), 0 100%); }
+.burst-block { width: 70%; height: 55%; top: auto; bottom: -1.5rem; left: auto; right: 0; clip-path: polygon(12% 0, 100% 0, 100% 100%, 0 100%); }
+.frame::after { top: var(--slant); font-style: italic; font-size: 1.375rem; }
+.frame:first-child::after { top: calc(var(--slant) + 0.5rem); }
+.frame-photo { height: clamp(18rem, 70vw, 44rem); }
+@media (min-width: 48rem) { .burst-strip { margin: 0; } }
+@media (min-width: 64rem) {
+  :root { --slant: 6rem; }
+  .hero-line { font-size: clamp(6rem, 8.4vw, 8.5rem); }
+  .hero::before { top: 3rem; height: 15rem; width: 55%; }
+  .frame-photo { height: min(44rem, 76vh); }
+  .news-board { margin-top: -6rem; }
+}
+
+/* 介紹：照片出血到右緣、左邊斜切；超大斜體數字 */
+.about-figure { padding: 0; }
+.about-photo { clip-path: polygon(14% 0, 100% 0, 100% 100%, 0 100%); }
+.about-block { left: -1rem; bottom: -1.25rem; width: 60%; height: 55%; background: var(--cyan); border-left: 0; clip-path: polygon(10% 0, 100% 0, 90% 100%, 0 100%); }
+.fact-value { font-style: italic; font-size: clamp(3.75rem, 16vw, 8rem); letter-spacing: -0.04em; }
+.fact-unit { font-style: italic; }
+@media (min-width: 64rem) {
+  .about-grid { grid-template-columns: 5fr 7fr; }
+  .about-figure { margin-right: calc(-1 * var(--bleed)); }
+  .about-photo { aspect-ratio: 16 / 10; }
+  .about-text { font-size: 1.5rem; }
+}
+
+/* 服務：一條斜切亮青色帶橫過整頁，橫滑大圖壓在上面；編號超粗斜體壓進照片 */
+.services { border-top: 0; padding-top: clamp(4rem, 10vw, 8rem); }
+.track-band { top: 18%; height: 58%; background: var(--cyan); clip-path: polygon(0 18%, 100% 0, 100% 82%, 0 100%); }
+.slide-photo { aspect-ratio: 4 / 3; }
+.slide-text::before { font-style: italic; font-size: clamp(2.5rem, 9vw, 4rem); line-height: 1; margin-top: -3.5rem; padding: 0.25rem 1rem 0.25rem 0.75rem; clip-path: polygon(0 0, 100% 0, 88% 100%, 0 100%); }
+.slide-title { font-style: italic; }
+@media (min-width: 64rem) { .slide-photo { aspect-ratio: 16 / 10; } .slide-text::before { margin-top: -2.5rem; } }
+
+/* 環境與器材（唯一深色帶）：上緣斜切，照片跨出色帶 */
+.gallery { clip-path: none; }
+.gallery::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: var(--slant); background: var(--c-bg); clip-path: polygon(0 0, 100% 0, 0 100%); }
+.gallery-main { z-index: 1; }
+.gallery-photo { clip-path: polygon(0 0, 100% 0, 100% 100%, 6% 100%); }
+.gallery-title { font-size: clamp(2.75rem, 11vw, 5rem); line-height: 1.05; }
+.gallery-row { grid-template-columns: 1fr 1fr; }
+.gallery-row li:last-child { display: none; }
+@media (min-width: 64rem) { .gallery-row li:last-child { display: block; } }
+
+/* 流程：超粗斜體大編號、右側速度線 */
+.process { position: relative; isolation: isolate; }
+.process::after { content: ""; position: absolute; z-index: -1; right: 0; top: 3rem; width: 45%; height: 9rem; background: repeating-linear-gradient(to bottom, var(--cyan) 0 3px, oklch(0 0 0 / 0) 3px 15px); -webkit-mask-image: linear-gradient(to left, oklch(0 0 0) 0%, oklch(0 0 0 / 0) 100%); mask-image: linear-gradient(to left, oklch(0 0 0) 0%, oklch(0 0 0 / 0) 100%); opacity: 0.6; }
+.process .title { font-size: clamp(2.5rem, 10vw, 4.5rem); line-height: 1.05; }
+.step-item { grid-template-columns: auto 1fr; }
+.step-item::before { font-style: italic; font-size: clamp(3.5rem, 14vw, 5.5rem); padding-right: 0.15em; }
+.step-title { font-style: italic; }
+
+/* 治療師：第一位大照片斜切，名字超粗斜體 */
+.team::before { clip-path: polygon(0 0, 100% 0, 100% 70%, 0 100%); background: var(--cyan); height: clamp(18rem, 60vw, 28rem); }
+.member-name { font-style: italic; font-size: clamp(1.75rem, 6vw, 2.25rem); }
+.member-photo { clip-path: polygon(0 0, 100% 0, 100% 94%, 0 100%); }
+@media (min-width: 64rem) {
+  .crew { grid-template-columns: repeat(12, 1fr); column-gap: 2rem; }
+  .member { grid-column: span 4; }
+  .member { align-content: start; }
+  .member:first-child { grid-column: 1 / span 6; grid-row: span 2; }
+  .member:first-child .member-photo { aspect-ratio: 4 / 5; }
+  .member:first-child .member-name { font-size: 3.5rem; }
+  .member:nth-child(2) { grid-column: 7 / span 3; margin-top: 6rem; }
+  .member:nth-child(3) { grid-column: 10 / span 3; margin-top: 10rem; }
+  .member:nth-child(n + 4) { grid-column: span 3; }
+}
+
+/* 時間與交通：亮青淡色滿版帶，上緣斜切 */
+.visit { clip-path: polygon(0 var(--slant), 100% 0, 100% 100%, 0 100%); padding-top: calc(var(--slant) + clamp(2.5rem, 6vw, 4.5rem)); }
+.visit .title { font-size: clamp(2rem, 7vw, 3rem); }
+
+/* 2026-12-22：平板寬度四個數字排成兩欄兩列；一列四格會把單位擠到下一行、把整欄撐寬超出畫面 */
+@media (min-width: 48rem) and (max-width: 63.999rem) {
+  .about-grid { grid-template-columns: minmax(0, 1fr); }
+  .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fact:nth-child(odd) { padding-left: 0; }
+  .fact:nth-child(even) { border-right: 0; }
+}
+/* 單位不拆字（「分鐘」）；電腦的數字隨欄寬縮放，一列放得下 */
+.fact-unit { display: inline-block; max-width: 100%; }
+@media (min-width: 64rem) { .fact-value { font-size: min(7.2vw, 8rem); } }

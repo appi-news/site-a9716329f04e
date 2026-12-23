@@ -1,0 +1,16 @@
+---
+import { platformNotices, type PlatformNotice } from '../../lib/site';
+import NoticeText from './NoticeText.astro';
+
+// 平台加的說明（計畫 23 C4；設計文件 §7.3「core 共用元件補強」）：site.json 的 platform.notices，文字是 cape 規則字典的合規文字
+// （例：表單的個資蒐集告知 formPrivacy）。ContactButtons 底下放 place: 'contact' 的；頁尾的由 middleware 放（lib/compliance.ts）。
+// whenField 有寫時那個欄位有值才顯示：沒值時隱藏、標 data-show-if，預覽 script 填了值就出現。
+interface Props { place?: PlatformNotice['place']; class?: string }
+const { place = 'contact', class: className } = Astro.props;
+const notices = platformNotices(place);
+---
+{notices.length > 0 && (
+  <div class:list={['platform-notices', className]}>
+    {notices.map((n) => <p class="platform-notice" data-notice={place} data-show-if={n.whenField} hidden={!n.shown}><NoticeText notice={n} /></p>)}
+  </div>
+)}

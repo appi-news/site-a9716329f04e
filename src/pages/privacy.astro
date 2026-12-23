@@ -1,0 +1,38 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { field, site } from '../lib/site';
+import { STRINGS } from '../lib/strings';
+import { CORE_VOCAB } from '../lib/vocab';
+
+// 客戶站的隱私權政策頁（站主 2026-12-21：平台自動產生；cape 設計文件 §7.3「客戶站的隱私權政策頁」）。
+// 文字是 cape 的範本（STRINGS.privacy＝合約 sitePrivacy.text），所有產業共用；帶入機構名稱與聯絡方式（CORE_VOCAB.privacy.fields）。
+// 欄位用 data-field、data-show-if 標記，示範站的預覽 script 套值時一起換；沒填的聯絡方式那一行隱藏。
+// 樣式是 core.css 的 .core-page（中性、直角），色彩與字體用版型的 token。
+const text = STRINGS.privacy;
+const [orgField, ...contactFields] = CORE_VOCAB.privacy.fields;
+const [beforeOrg, afterOrg] = text.intro.split('{org}');
+const sections = text.sections.filter((s) => s.when !== 'gaId' || !!site.platform.gaId);
+---
+<Layout title={text.title}>
+  <div class="core-page privacy-page">
+    <h1 class="core-title">{text.title}</h1>
+    <p>{beforeOrg}<span data-field={orgField}>{field(orgField)}</span>{afterOrg}</p>
+    {sections.map((s) => (
+      <section class="privacy-section">
+        <h2>{s.heading}</h2>
+        {s.paragraphs.map((p) => <p>{p}</p>)}
+        {s.items && <ul>{s.items.map((item) => <li>{item}</li>)}</ul>}
+      </section>
+    ))}
+    <section class="privacy-section">
+      <h2>{text.contactHeading}</h2>
+      <p>{text.contactIntro}</p>
+      <ul class="privacy-contact">
+        <li><span data-field={orgField}>{field(orgField)}</span></li>
+        {contactFields.map((name) => (
+          <li data-show-if={name} hidden={field(name).trim() === ''}>{text.contactLabels[name]}：<span data-field={name}>{field(name)}</span></li>
+        ))}
+      </ul>
+    </section>
+  </div>
+</Layout>

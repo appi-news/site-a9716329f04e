@@ -1,0 +1,11 @@
+---
+import Layout from '../layouts/Layout.astro';
+import { STRINGS } from '../lib/strings';
+---
+<Layout title={STRINGS.notFoundTitle} noindex>
+  <div class="core-page">
+    <h1 class="core-title">{STRINGS.notFoundTitle}</h1>
+    <p>{STRINGS.notFoundBody}</p>
+    <p><a href="/">{STRINGS.backHome}</a></p>
+  </div>
+</Layout>

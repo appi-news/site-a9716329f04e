@@ -1,0 +1,67 @@
+---
+import { BOOKING_LINK, CONTACT_LINKS, contactHref, field, navHref, platformNotices, sectionOn, site } from '../../lib/site';
+import { STRINGS } from '../../lib/strings';
+import { CORE_VOCAB } from '../../lib/vocab';
+import NoticeText from './NoticeText.astro';
+
+// 手機與平板固定在畫面底部的聯絡列（cape 設計文件 §7.3「版型重新設計」：常用的聯絡方式隨手可按）。
+// 預設放 STRINGS.dock 列的聯絡方式（電話、LINE）；沒有值的按鈕隱藏，全部沒有時整列不顯示（core.css）。
+// booking（牙醫產業規格第 2 節）：「電話＋預約」兩格，有線上預約網址用網址，沒有才用 LINE；
+// 按鈕文字是合規的功能文字（STRINGS.compliance.cta）。LINE 按鈕標 data-hide-if，預覽 script 用同一條規則。
+// emergency（動物醫院規格 §2 急診子類型）：有 emergency.phone 時改成「急診電話、電話」兩格，沒有時照 booking 的規則。
+// slots（計畫 23 G）：照合約 dock 的通用聯絡列（例 ['phone','inquiry']、['register','schedule']）；每一格的來源照 CORE_VOCAB.dockSlots，
+// 依序取第一個有值的，後面的來源標 data-hide-if 列出前面的；# 開頭是首頁區塊的錨點（區塊開著才算有值，內頁連到 /#區塊）。按鈕字：platform.cta、platform.dockCta、STRINGS 的預設。
+// 有 emergency 時照 emergency 的規則；booking 與 slots 同時給時用 slots。
+// 平台說明標了 dock、而且聯絡列有那一格時（例：藥局傳處方箋 rx 的個資告知），在按鈕上方顯示那行（文字來自 platform.notices）。
+// 放在 Layout 的 </body> 前。寬螢幕不顯示（core.css 的斷點）。
+interface Props { booking?: boolean; emergency?: boolean; slots?: string[] }
+const { booking = false, emergency = false, slots } = Astro.props;
+const byName = (name: string) => CONTACT_LINKS.find((l) => l.name === name)!;
+// 按鈕文字依產業（計畫 22 B3）：site.json 的 platform.cta，沒有時用合約預設
+const cta = site.platform.cta ?? STRINGS.compliance.cta;
+// 沒有 booking（寵物用品等，合約 dock 是電話＋LINE）：有 platform.cta 時也用產業的按鈕文字
+function ownLabel(name: string) {
+  const own = site.platform.cta;
+  return own ? ({ 'contact.phone': own.phone, 'contact.line': own.line } as Record<string, string>)[name] : undefined;
+}
+const bookingHref = contactHref(BOOKING_LINK.kind, field(BOOKING_LINK.name));
+// emergency：四格都輸出，用 data-hide-if 切換（預覽 script 同一條規則）：急診電話有值才出現；有急診電話時預約與 LINE 隱藏
+const emergencyHref = emergency ? contactHref('tel', field('emergency.phone')) : '';
+const EMERGENCY = 'emergency.phone';
+const KIND: Record<string, 'tel' | 'https' | 'mailto' | 'line'> = { 'contact.phone': 'tel', 'contact.line': 'line', 'contact.email': 'mailto', 'emergency.phone': 'tel' };
+const ctaLabel = (key: string) => (site.platform.cta as Record<string, string> | undefined)?.[key] ?? site.platform.dockCta?.[key]
+  ?? (STRINGS.compliance.cta as Record<string, string>)[key] ?? (STRINGS.compliance.dockCta as Record<string, string>)[key] ?? key;
+// 錨點格：首頁是 #x，內頁是 /#x；區塊關掉時沒有連結（隱藏）
+const isHome = Astro.url.pathname === '/' || Astro.url.pathname === '/index.html';
+const anchorHref = (name: string) => (sectionOn(name.slice(1)) ? navHref(name.slice(1), isHome) : '');
+const slotDefs = CORE_VOCAB.dockSlots as Record<string, readonly { from: string; cta: string }[]>;
+const generic = !emergency && slots && slots.length
+  ? slots.flatMap((slot) => (slotDefs[slot] ?? []).map((src, i, all) => {
+      const anchor = src.from.startsWith('#');
+      const kind = anchor ? ('anchor' as const) : (KIND[src.from] ?? ('https' as const));
+      const earlier = all.slice(0, i).map((e) => e.from);
+      const earlierHas = earlier.some((name) => (name.startsWith('#') ? anchorHref(name) !== '' : contactHref(KIND[name] ?? 'https', field(name)) !== ''));
+      return { name: src.from, kind, label: ctaLabel(src.cta), hideIf: earlier.length ? earlier.join(' ') : undefined, hiddenByRule: earlierHas };
+    }))
+  : null;
+const links = generic ?? (booking || emergency
+  ? [
+      ...(emergency ? [{ name: EMERGENCY, kind: 'tel' as const, label: STRINGS.dockEmergency }] : []),
+      { ...byName('contact.phone'), label: cta.phone },
+      { ...BOOKING_LINK, label: cta.booking, ...(emergency ? { hideIf: EMERGENCY, hiddenByRule: emergencyHref !== '' } : {}) },
+      { ...byName('contact.line'), label: cta.line, hideIf: [BOOKING_LINK.name, ...(emergency ? [EMERGENCY] : [])].join(' '), hiddenByRule: bookingHref !== '' || emergencyHref !== '' },
+    ]
+  : CONTACT_LINKS.filter(({ name }) => name in STRINGS.dock).map((l) => ({ ...l, label: ownLabel(l.name) ?? STRINGS.dock[l.name]! })));
+const dockNotices = generic ? [...platformNotices('contact'), ...platformNotices('footer')].filter((n) => n.dock && slots!.includes(n.dock)) : [];
+---
+<nav class="contact-dock" aria-label={STRINGS.dockLabel}>
+  {dockNotices.map((n) => <p class="dock-notice" data-show-if={n.whenField} hidden={!n.shown}><NoticeText notice={n} /></p>)}
+  {links.map((link) => {
+    const href = link.kind === 'anchor' ? anchorHref(link.name) : contactHref(link.kind, field(link.name));
+    const hideIf = 'hideIf' in link ? link.hideIf : undefined;
+    return (
+      <a class="dock-button" data-link={link.name} data-kind={link.kind} data-hide-if={hideIf} href={href || undefined}
+        hidden={href === '' || ('hiddenByRule' in link && link.hiddenByRule)} rel={link.kind === 'tel' || link.kind === 'anchor' ? undefined : 'noopener'}>{link.label}</a>
+    );
+  })}
+</nav>

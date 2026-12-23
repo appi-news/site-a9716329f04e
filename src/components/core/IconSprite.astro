@@ -1,0 +1,18 @@
+---
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { CORE_VOCAB } from '../../lib/vocab';
+
+// 服務圖示的 sprite：把 public/icons/service/<id>.svg 內嵌成 <symbol id="icon-<id>">，頁面放一份就好
+// （服務區塊裡、Repeat 外面）。全部圖示都放，預覽換圖示時才有得換。單檔留在 public/，cape 的確認內容頁從示範站讀。
+const ROOT_ATTRS = /^<svg\b([^>]*)>([\s\S]*)<\/svg>\s*$/;
+const symbols = CORE_VOCAB.serviceIcons.map((id) => {
+  const svg = readFileSync(join(process.cwd(), 'public', CORE_VOCAB.iconDir, `${id}.svg`), 'utf8');
+  const [, attrs = '', inner = ''] = ROOT_ATTRS.exec(svg) ?? [];
+  // 根元素的線條設定（線寬、圓頭、currentColor）搬到 <g>，viewBox 搬到 <symbol>
+  const viewBox = /\sviewBox="([^"]*)"/.exec(attrs)?.[1] ?? '0 0 24 24';
+  const paint = attrs.replace(/\s(?:xmlns|viewBox)="[^"]*"/g, '');
+  return `<symbol id="${CORE_VOCAB.iconPrefix}${id}" viewBox="${viewBox}"><g${paint}>${inner}</g></symbol>`;
+});
+---
+<svg class="icon-sprite" aria-hidden="true" focusable="false" xmlns="http://www.w3.org/2000/svg"><Fragment set:html={symbols.join('')} /></svg>

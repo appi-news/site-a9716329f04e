@@ -1,0 +1,15 @@
+---
+import { repeat } from '../../lib/site';
+
+// 重複群組。子內容是一個函式：(item) => 單筆的標記，單筆最外層要標 data-repeat-item。
+// 另外輸出一份空白的單筆樣板給預覽 script 增加項目用。
+interface Props { name: string; min: number; max: number; as?: string; class?: string }
+const { name, min, max, as: Tag = 'div', class: className } = Astro.props;
+const items = repeat(name, max);
+const rendered = await Promise.all(items.map((item, index) => Astro.slots.render('default', [item, index])));
+const blank = await Astro.slots.render('default', [{}, 0]);
+---
+<Tag class={className} data-repeat={name} data-min={min} data-max={max}>
+  <Fragment set:html={rendered.join('')} />
+  <template data-repeat-template set:html={blank} />
+</Tag>

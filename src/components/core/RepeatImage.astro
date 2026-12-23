@@ -1,0 +1,14 @@
+---
+import { repeatImage, repeatImageField } from '../../lib/site';
+
+// 重複群組（服務項目）裡每一項的圖（cape 設計文件 §7.3「服務配圖」）。放在 Repeat 的單筆裡。
+// 客戶挑了圖（site.json 的 repeats.<群組>[i]['<群組>.image']）就用它，否則依序號輪流用 fallbacks（版型的範例圖，
+// 建站時依產業換成圖庫的圖）。fallbacks 每一張都要在 meta.json 的 photos 標成同用途（service）。
+interface Props {
+  group: string; item: Record<string, string>; index: number; fallbacks: string[];
+  alt: string; width: number; height: number; class?: string; loading?: 'lazy' | 'eager';
+}
+const { group, item, index, fallbacks, alt, width, height, class: className, loading = 'lazy' } = Astro.props;
+const field = repeatImageField(group);
+---
+<img class={className} data-repeat-image={field} data-fallbacks={fallbacks.join(' ')} src={repeatImage(item, field, index, fallbacks)} alt={alt} width={width} height={height} loading={loading} decoding="async" />

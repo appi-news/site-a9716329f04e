@@ -1,0 +1,29 @@
+/* 2119_gymso_fitness_physio：物理治療 P3 運動張力（cape 物理治療規格 §3.5 P3）。
+   白底；海軍藍主色（大字、按鈕、唯一一段深色帶與頁尾）；第二色亮青只當實心色塊與細線（不當字色）。
+   黑體粗字、直角、細線。 */
+:root {
+  --c-bg: oklch(0.995 0.002 250);
+  --c-surface: oklch(1 0 0);
+  --c-text: oklch(0.25 0.06 262);
+  --c-muted: oklch(0.44 0.04 258);
+  --c-link: oklch(0.38 0.13 258);
+  --c-accent: oklch(0.3 0.1 262);
+  --c-on-accent: oklch(1 0 0);
+  --c-border: oklch(0.86 0.02 255);
+
+  --navy: oklch(0.27 0.085 263);
+  --navy-2: oklch(0.34 0.1 262);
+  --on-navy: oklch(0.98 0.006 240);
+  --on-navy-muted: oklch(0.86 0.03 240);
+  --cyan: oklch(0.86 0.12 200);
+  --cyan-soft: oklch(0.95 0.04 205);
+  --rule: oklch(0.25 0.06 262);
+  --rule-soft: oklch(0.86 0.02 255);
+
+  --font-body: "Helvetica Neue", Arial, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+  --font-heading: var(--font-body);
+  --content-width: 80rem;
+  --header-h: 4.25rem;
+  --gutter: clamp(1.25rem, 5vw, 3rem);
+  --bleed: max(var(--gutter), (100vw - var(--content-width)) / 2);
+}

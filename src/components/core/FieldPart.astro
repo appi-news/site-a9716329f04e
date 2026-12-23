@@ -1,0 +1,13 @@
+---
+import { CORE_VOCAB } from '../../lib/vocab';
+import { field, fieldPart } from '../../lib/site';
+
+// 一個欄位放好幾個值時取第 index 段（設計文件 §7.3「core 共用元件補強」；分隔符是合約 fieldSeparators，例：價目欄名「小型／中型／大型」）。
+// 版型逐欄放：<th><FieldPart name="pricing.columns" index={0} /></th>…。index 0 那個另外帶一份隱藏的原欄位（data-field），
+// 標記檢查與預覽靠它；預覽 script 依 data-field-part、data-part 用同一個分隔符就地更新每一段。
+interface Props { name: string; index: number; as?: string; class?: string }
+const { name, index, as: Tag = 'span', class: className } = Astro.props;
+const sep = CORE_VOCAB.fieldSeparators[name] ?? '';
+---
+{index === 0 && <span data-field={name} hidden>{field(name)}</span>}
+<Tag class:list={['field-part', className]} data-field-part={name} data-part={index} data-sep={sep}>{fieldPart(name, index)}</Tag>

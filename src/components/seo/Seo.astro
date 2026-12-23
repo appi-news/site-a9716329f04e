@@ -1,0 +1,31 @@
+---
+import { absoluteUrl, field, site } from '../../lib/site';
+
+// 每頁的 <head> 共用輸出：標題、canonical、GSC 驗證、GA、（只有示範站）預覽 script。
+interface Props { title: string; description?: string; noindex?: boolean }
+const { title, description, noindex = false } = Astro.props;
+const orgName = field('org.name');
+const fullTitle = title && title !== orgName ? `${title}｜${orgName}` : orgName;
+const canonical = absoluteUrl(Astro.url.pathname);
+const { gaId, gscToken } = site.platform;
+// 示範站才有 src/data/preview.json（組裝時加入）；客戶正式站沒有這個檔
+const previewFiles = import.meta.glob<{ origins: string[] }>('../../data/preview.json', { eager: true, import: 'default' });
+const preview = Object.values(previewFiles)[0];
+const gaSnippet = gaId
+  ? `window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config',${JSON.stringify(gaId)});`
+  : '';
+---
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>{fullTitle}</title>
+{description && <meta name="description" content={description} />}
+{noindex || preview ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
+<meta property="og:title" content={fullTitle} />
+{description && <meta property="og:description" content={description} />}
+<meta property="og:url" content={canonical} />
+<link rel="alternate" type="application/rss+xml" title={orgName} href="/rss.xml" />
+<link rel="sitemap" href="/sitemap-index.xml" />
+{gscToken && <meta name="google-site-verification" content={gscToken} />}
+{gaId && <script is:inline async src={`https://www.googletagmanager.com/gtag/js?id=${encodeURIComponent(gaId)}`}></script>}
+{gaId && <script is:inline set:html={gaSnippet}></script>}
+{preview && <script is:inline defer src="/preview.js" data-origins={JSON.stringify(preview.origins)}></script>}

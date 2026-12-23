@@ -1,0 +1,196 @@
+---
+import Layout from '../layouts/Layout.astro';
+import Section from '../components/core/Section.astro';
+import Field from '../components/core/Field.astro';
+import Repeat from '../components/core/Repeat.astro';
+import Image from '../components/core/Image.astro';
+import RepeatImage from '../components/core/RepeatImage.astro';
+import ContactButtons from '../components/core/ContactButtons.astro';
+import ArticleList from '../components/core/ArticleList.astro';
+import NoticeList from '../components/core/NoticeList.astro';
+import StepList from '../components/core/StepList.astro';
+import ScheduleTable from '../components/core/ScheduleTable.astro';
+import { BOOKING_LINK, contactHref, field } from '../lib/site';
+import { STRINGS } from '../lib/strings';
+import { BURST_FRAMES, COPY, DOCTOR_IMAGES, GALLERY_IMAGES, SERVICE_IMAGES } from '../lib/copy';
+
+// 物理治療 P3 運動張力（cape 物理治療規格 §3.5；研究群 athletic-bold：Whittakers、G Physiotherapy、動晰）。
+// 首屏：左對齊大字名詞清單＋機構名＋按鈕，下方一條橫跨全寬的三張連拍（同一個動作的三個階段，等高、無間距），
+// 亮青實心色塊墊在連拍後面、最新消息的白板切進連拍下緣。
+// 服務：全頁唯一的橫滑大圖（scroll-snap，不自動播放），右邊露出下一張。
+// 全頁唯一一段海軍藍深色帶是「環境與器材」（規格 §3.1 P3 例外），照片跨出色帶上緣。全部直角、細線。
+const map = contactHref('https', field('contact.mapUrl'));
+const booking = contactHref(BOOKING_LINK.kind, field(BOOKING_LINK.name));
+const phone = contactHref('tel', field('contact.phone'));
+const empty = (name: string) => field(name).trim() === '';
+const { cta } = STRINGS.compliance;
+---
+<Layout title={field('org.name')} description={field('org.tagline')} isHome>
+  <main>
+    <Section id="hero" class="hero">
+      <div class="wrap hero-head">
+        <div class="hero-words">
+          <Field name="org.name" as="h1" class="hero-name" />
+          <Field name="org.tagline" as="p" class="hero-line" />
+        </div>
+        <div class="hero-actions">
+          <a class="btn btn-main" data-link={BOOKING_LINK.name} data-kind={BOOKING_LINK.kind} href={booking || undefined} hidden={booking === ''} rel="noopener">{cta.booking}</a>
+          <a class="btn btn-line" data-link="contact.phone" data-kind="tel" href={phone || undefined} hidden={phone === ''}>{cta.phone}</a>
+        </div>
+      </div>
+      <div class="burst">
+        <span class="burst-block" aria-hidden="true"></span>
+        <ol class="burst-strip">
+          <li class="frame"><Image name="hero" fallback="/assets/template/hero.jpg" alt="" width={800} height={1200} class="frame-photo" loading="eager" /></li>
+          {BURST_FRAMES.map((src) => (
+            <li class="frame"><img class="frame-photo" src={src} alt="" width="800" height="1200" loading="eager" decoding="async" /></li>
+          ))}
+        </ol>
+      </div>
+    </Section>
+
+    <Section id="news" requires="notice" class="news">
+      <div class="wrap">
+        <div class="news-board">
+          <h2 class="news-title">{COPY.news}</h2>
+          <NoticeList class="news-list" />
+        </div>
+      </div>
+    </Section>
+
+    <Section id="about" class="about">
+      <div class="wrap about-grid">
+        <div class="about-words">
+          <h2 class="title">{COPY.about}</h2>
+          <Field name="about.text" as="p" class="about-text" />
+        </div>
+        <div class="about-figure">
+          <span class="about-block" aria-hidden="true"></span>
+          <Image name="about" fallback="/assets/template/about.jpg" alt="" width={1200} height={800} class="about-photo" />
+        </div>
+        <Repeat name="stat" min={0} max={4} as="dl" class="facts">
+          {(item: Record<string, string>) => (
+            <div class="fact" data-repeat-item>
+              <dd class="fact-value"><span data-field="stat.value">{item['stat.value']}</span><span class="fact-unit" data-field="stat.unit">{item['stat.unit']}</span></dd>
+              <dt class="fact-label" data-field="stat.label">{item['stat.label']}</dt>
+            </div>
+          )}
+        </Repeat>
+      </div>
+    </Section>
+
+    <Section id="services" requires="service" class="services">
+      <div class="wrap services-head">
+        <h2 class="title title-xl">{COPY.services.title}</h2>
+        <div class="slide-nav">
+          <button class="slide-btn slide-prev" type="button" aria-label={COPY.services.prev}></button>
+          <button class="slide-btn slide-next" type="button" aria-label={COPY.services.next}></button>
+        </div>
+      </div>
+      <div class="track-wrap">
+        <span class="track-band" aria-hidden="true"></span>
+        <Repeat name="service" min={1} max={12} as="ol" class="track">
+          {(item: Record<string, string>, index: number) => (
+            <li class="slide" data-repeat-item>
+              <RepeatImage group="service" item={item} index={index} fallbacks={SERVICE_IMAGES} alt="" width={1200} height={800} class="slide-photo" />
+              <div class="slide-text">
+                <h3 class="slide-title" data-field="service.title">{item['service.title']}</h3>
+                <p class="slide-desc" data-field="service.desc">{item['service.desc']}</p>
+              </div>
+            </li>
+          )}
+        </Repeat>
+      </div>
+    </Section>
+
+    <Section id="gallery" class="gallery">
+      <div class="wrap gallery-grid">
+        <div class="gallery-main">
+          <Image name="gallery" fallback="/assets/template/gallery.jpg" alt="" width={1200} height={800} class="gallery-photo" />
+        </div>
+        <h2 class="title gallery-title">{COPY.gallery}</h2>
+        <ul class="gallery-row">
+          {GALLERY_IMAGES.map((src) => (
+            <li><img class="gallery-thumb" src={src} alt="" width="900" height="900" loading="lazy" decoding="async" /></li>
+          ))}
+        </ul>
+      </div>
+    </Section>
+
+    <Section id="process" requires="step" class="process">
+      <div class="wrap process-grid">
+        <h2 class="title">{COPY.process}</h2>
+        <StepList class="steps" />
+      </div>
+    </Section>
+
+    <Section id="team" requires="doctor" class="team">
+      <div class="wrap">
+        <h2 class="title title-xl team-title">{COPY.team.title}</h2>
+        <Repeat name="doctor" min={1} max={8} as="ul" class="crew">
+          {(item: Record<string, string>, index: number) => (
+            <li class="member" data-repeat-item>
+              <RepeatImage group="doctor" item={item} index={index} fallbacks={DOCTOR_IMAGES} alt="" width={800} height={1200} class="member-photo" />
+              <div class="member-text">
+                <p class="member-role" data-field="doctor.title">{item['doctor.title']}</p>
+                <h3 class="member-name" data-field="doctor.name">{item['doctor.name']}</h3>
+                <p class="member-license" data-field="doctor.license">{item['doctor.license']}</p>
+                <dl class="member-facts">
+                  <div><dt>{COPY.team.specialty}</dt><dd data-field="doctor.specialty">{item['doctor.specialty']}</dd></div>
+                  <div><dt>{COPY.team.education}</dt><dd data-field="doctor.education">{item['doctor.education']}</dd></div>
+                </dl>
+              </div>
+            </li>
+          )}
+        </Repeat>
+      </div>
+    </Section>
+
+    <Section id="blog" needsArticles class="blog">
+      <div class="wrap blog-grid">
+        <h2 class="title">{COPY.blog.title}</h2>
+        <div class="blog-body">
+          <ArticleList limit={3} />
+          <p class="blog-more"><a href="/articles/">{COPY.blog.more}</a></p>
+        </div>
+      </div>
+    </Section>
+
+    <div class="visit">
+      <div class="wrap visit-grid">
+        <Section id="schedule" requires="hours" class="schedule-box">
+          <h2 class="title">{COPY.schedule}</h2>
+          <ScheduleTable class="hours" />
+        </Section>
+        <div class="visit-side">
+          <Section id="map" class="map">
+            <h2 class="title">{COPY.map.title}</h2>
+            <Field name="contact.address" as="p" class="map-address" />
+            <Field name="access.transit" as="p" class="map-transit" />
+            <dl class="map-facts">
+              <div data-show-if="access.floor" hidden={empty('access.floor')}><dt>{COPY.map.floor}</dt><dd><Field name="access.floor" /></dd></div>
+              <div data-show-if="access.parking" hidden={empty('access.parking')}><dt>{COPY.map.parking}</dt><dd><Field name="access.parking" /></dd></div>
+            </dl>
+            <a class="btn btn-line map-link" data-link="contact.mapUrl" data-kind="https" href={map || undefined} hidden={!map} rel="noopener">{COPY.map.open}</a>
+          </Section>
+          <Section id="contact" class="contact">
+            <h2 class="title">{COPY.contact}</h2>
+            <ContactButtons booking class="contact-list" />
+          </Section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 服務項目橫滑：上一段／下一段按鈕捲動一張（不自動播放）
+    const track = document.querySelector<HTMLElement>('.track');
+    const step = (dir: number) => {
+      const slide = track?.querySelector<HTMLElement>('.slide');
+      if (!track || !slide) return;
+      track.scrollBy({ left: dir * (slide.offsetWidth + 24), behavior: 'smooth' });
+    };
+    document.querySelector('.slide-prev')?.addEventListener('click', () => step(-1));
+    document.querySelector('.slide-next')?.addEventListener('click', () => step(1));
+  </script>
+</Layout>

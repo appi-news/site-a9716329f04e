@@ -1,0 +1,30 @@
+---
+import { absoluteUrl, field, site } from '../../lib/site';
+import type { Article } from '../../lib/articles';
+import { articlePath } from '../../lib/articles';
+
+interface Props { article: Article }
+const { article } = Astro.props;
+const { data } = article;
+const url = absoluteUrl(articlePath(article));
+const person = {
+  '@type': 'Person',
+  name: site.author.name || data.author,
+  ...(site.author.title ? { jobTitle: site.author.title } : {}),
+};
+const ld = {
+  '@context': 'https://schema.org',
+  '@type': 'Article',
+  headline: data.title,
+  description: data.description,
+  datePublished: data.publishDate.toISOString(),
+  dateModified: data.updatedDate.toISOString(),
+  author: person,
+  publisher: { '@type': 'Organization', name: field('org.name'), url: absoluteUrl('/') },
+  mainEntityOfPage: url,
+  ...(data.coverImage ? { image: data.coverImage } : {}),
+};
+// < 換成 <，內容裡的 </script> 才不會結束這個標籤
+const json = JSON.stringify(ld).replaceAll('<', '\\u003c');
+---
+<script is:inline type="application/ld+json" set:html={json}></script>

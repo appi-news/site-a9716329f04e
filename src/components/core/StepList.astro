@@ -1,0 +1,15 @@
+---
+import Repeat from './Repeat.astro';
+
+// 初診流程（牙醫產業規格第 1 節 process）：編號步驟。區塊用 <Section id="process" requires="step">。
+interface Props { min?: number; max?: number; titleAs?: string; class?: string }
+const { min = 1, max = 4, titleAs: Title = 'h3', class: className } = Astro.props;
+---
+<Repeat name="step" min={min} max={max} as="ol" class:list={['step-list', className]}>
+  {(item: Record<string, string>) => (
+    <li class="step-item" data-repeat-item>
+      <Title class="step-title" data-field="step.title">{item['step.title']}</Title>
+      <p class="step-desc" data-field="step.desc">{item['step.desc']}</p>
+    </li>
+  )}
+</Repeat>

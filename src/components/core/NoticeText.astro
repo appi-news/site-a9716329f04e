@@ -1,0 +1,10 @@
+---
+import type { PlatformNotice } from '../../lib/site';
+import { STRINGS } from '../../lib/strings';
+import { CORE_VOCAB } from '../../lib/vocab';
+
+// 平台說明的文字；標了 privacy 時後面接隱私權政策頁的連結（2026-12-21；與 lib/compliance.ts 的頁尾說明同一個樣子）。
+interface Props { notice: PlatformNotice }
+const { notice } = Astro.props;
+---
+{notice.text}{notice.privacy && ' '}{notice.privacy && <a class="notice-link" href={CORE_VOCAB.privacy.path}>{STRINGS.privacy.link}</a>}

@@ -1,0 +1,16 @@
+---
+import Repeat from './Repeat.astro';
+
+// 最新消息（牙醫產業規格第 1 節 news）：一行一則，日期＋標題，最多 3 則。
+// 沒有消息時，區塊用 <Section id="news" requires="notice"> 整個收起。
+interface Props { max?: number; class?: string }
+const { max = 3, class: className } = Astro.props;
+---
+<Repeat name="notice" min={0} max={max} as="ul" class:list={['notice-list', className]}>
+  {(item: Record<string, string>) => (
+    <li class="notice-item" data-repeat-item>
+      <time class="notice-date" data-field="notice.date">{item['notice.date']}</time>
+      <span class="notice-title" data-field="notice.title">{item['notice.title']}</span>
+    </li>
+  )}
+</Repeat>

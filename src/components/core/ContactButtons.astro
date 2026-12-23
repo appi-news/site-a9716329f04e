@@ -1,0 +1,40 @@
+---
+import { BOOKING_LINK, CONTACT_LINKS, QUEUE_LINK, contactHref, field, hasField, site } from '../../lib/site';
+import { STRINGS } from '../../lib/strings';
+import PlatformNotices from './PlatformNotices.astro';
+
+// 聯絡按鈕：取代版型原本的聯絡、預約、訂閱表單。沒有值（或值不合規）的按鈕隱藏。
+// booking（牙醫產業規格第 1、4 節）：電話後面加線上預約，電話、預約、LINE 用合規的功能文字（STRINGS.compliance.cta）。
+// 看診進度（contact.queueUrl，西醫、中醫規格第 1 節 contact）：版型宣告了這個欄位才輸出，接在預約後面（沒有 booking 時接在電話後面）；
+// 文字照 platform.dockCta.queue，沒有時用合約預設。
+// 底下放平台加的聯絡區說明（platform.notices 的 place: 'contact'，例：表單的個資蒐集告知）。
+interface Props { class?: string; booking?: boolean }
+const { class: className, booking = false } = Astro.props;
+const address = field('contact.address');
+// 按鈕文字依產業（計畫 22 B3）：site.json 的 platform.cta，沒有時用合約預設
+const cta = site.platform.cta ?? STRINGS.compliance.cta;
+const CTA_LABEL: Record<string, string> = { 'contact.phone': cta.phone, [BOOKING_LINK.name]: cta.booking, 'contact.line': cta.line };
+const queue = hasField(QUEUE_LINK.name) ? [QUEUE_LINK] : [];
+const links = booking ? [CONTACT_LINKS[0]!, BOOKING_LINK, ...queue, ...CONTACT_LINKS.slice(1)] : [CONTACT_LINKS[0]!, ...queue, ...CONTACT_LINKS.slice(1)];
+const queueLabel = site.platform.dockCta?.queue ?? STRINGS.compliance.dockCta.queue;
+const label = (name: string) => (name === QUEUE_LINK.name ? queueLabel : undefined) ?? (booking ? CTA_LABEL[name] : undefined) ?? STRINGS.contact[name];
+---
+<div class:list={['contact-buttons', className]}>
+  <p class="contact-address" data-show-if="contact.address" hidden={address.trim() === ''}>
+    <span class="contact-label">{STRINGS.address}</span>
+    <span data-field="contact.address">{address}</span>
+  </p>
+  <div class="contact-actions">
+    {links.map(({ name, kind }) => {
+      const href = contactHref(kind, field(name));
+      return (
+        <a class="contact-button" data-link={name} data-kind={kind} href={href || undefined} hidden={href === ''}
+          rel={kind === 'https' || kind === 'line' ? 'noopener' : undefined}>
+          <span class="contact-label">{label(name)}</span>
+          {(kind === 'tel' || kind === 'mailto') && <span class="contact-value" data-field={name}>{field(name)}</span>}
+        </a>
+      );
+    })}
+  </div>
+  <PlatformNotices place="contact" />
+</div>

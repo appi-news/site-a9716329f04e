@@ -1,0 +1,20 @@
+---
+import { CORE_VOCAB, type AudienceValue } from '../../lib/vocab';
+
+// 對象（計畫 23：service.audience、product.audience）：欄位存的是代碼（all、dog、cat、exotic、aquatic），畫面顯示文字。
+// 每個代碼的文字都放進去，core.css 依 data-audience 只顯示一個（同 ScheduleTable 的做法），
+// 預覽 script 依合約 previewAttributeFields 只改 data-audience，文字不用跟著換。
+// labels 由版型給（各套可用「犬用」或「狗」等不同說法，但要是介面文字清單裡的字），每個代碼都要有。
+interface Props {
+  field: 'service.audience' | 'product.audience';
+  value: string | undefined;
+  labels: Record<AudienceValue, string>;
+  class?: string;
+  as?: 'span' | 'dd' | 'p';
+}
+const { field, value, labels, class: className, as: Tag = 'span' } = Astro.props;
+const current = CORE_VOCAB.audienceValues.includes(value as AudienceValue) ? value : CORE_VOCAB.audienceFallback;
+---
+<Tag class:list={['audience-label', className]} data-field={field} data-audience={current}>
+  {CORE_VOCAB.audienceValues.map((v) => <span data-value={v}>{labels[v]}</span>)}
+</Tag>

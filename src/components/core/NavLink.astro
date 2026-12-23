@@ -1,0 +1,9 @@
+---
+import { navHref, sectionOn } from '../../lib/site';
+
+// 指向首頁某個區塊的導覽連結；區塊沒有輸出時連結也不輸出。
+interface Props { to: string; isHome?: boolean; class?: string; requires?: string }
+const { to, isHome = false, class: className, requires } = Astro.props;
+const on = sectionOn(to, requires);
+---
+{on && <a class={className} href={navHref(to.replace('#', '-'), isHome)} data-nav={to} data-requires={requires}><slot /></a>}
